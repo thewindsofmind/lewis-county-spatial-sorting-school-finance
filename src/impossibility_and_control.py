@@ -60,12 +60,20 @@ def run_bayesian_monte_carlo(
     n_draws: int | None = None,
     max_horizon: int = 200,
     include_regime_switching: bool = True,
+    include_sampling_error: bool = True,
+    include_structural_uncertainty: bool = True,
 ) -> tuple[pd.DataFrame, dict]:
-    """Run 25,000 vectorized Bayesian posterior predictive trajectories with regime switching.
+    """Run 25,000 vectorized Bayesian posterior predictive trajectories with explicit uncertainty layers.
 
-    Uses a calibrated reduced-form two-stock (N_BA, N_nonBA) coupled SEEK-demographic
-    dynamical system anchored to the full 91x2x5 Markov operator so 25,000 draws x 200 years
-    executes deterministically in ~1-2 seconds on CPU (or PyTorch CUDA if installed).
+    Separates:
+      - Layer 1 (Baseline Survey Sampling Error): Census ACS 5-year 90% MOE on Lewis County's
+        ~9,100 adult 25+ BA+ share (±1.60 pp) and adult count (±290), plus IRS SOI county-to-county
+        small-sample migration flow variance (CV = 8.5%).
+      - Layer 2 (Structural & Stochastic Transition Uncertainty): Parametric sorting/SEEK priors
+        plus Markov regime-switching shocks across 25,000 Bayesian draws.
+
+    All multi-decade outputs are reported strictly as Bayesian posterior predictive credible
+    envelopes (p05, p25, p50, p75, p95) and conditional non-convergence probability mass.
     """
     n_draws = int(n_draws or cfg["study"]["monte_carlo_draws"])
     seed = int(cfg["study"]["random_seed"])
@@ -80,23 +88,49 @@ def run_bayesian_monte_carlo(
     adult0 = float(cfg["lewis_baseline"]["adult_25_plus"])
     ba_share0 = float(cfg["lewis_baseline"]["ba_plus_share"])
 
-    # Draw Bayesian posterior parameter ensembles across all 25,000 trajectories
-    youth_ba = np.clip(
-        rng.normal(p0.youth_ba_prob + p0.youth_grad_prob, priors["youth_ba_prob_sd"], n_draws),
-        0.08,
-        0.42,
-    )
-    ba_out = np.clip(
-        rng.normal(rates0["ba_out_22_34"], priors["ba_outmigration_sd"], n_draws),
-        0.04,
-        0.24,
-    )
-    non_ba_out = np.clip(rng.normal(rates0["non_ba_out_22_34"], 0.006, n_draws), 0.01, 0.08)
-    ba_in = np.clip(rng.normal(rates0["ba_in_rate"], priors["ba_inmigration_sd"], n_draws), 0.002, 0.032)
-    non_ba_in = np.clip(rng.normal(rates0["non_ba_in_rate"], priors["non_ba_inmigration_sd"], n_draws), 0.008, 0.048)
-    seek_erosion = np.clip(rng.normal(p0.seek_erosion_rate, priors["seek_erosion_sd"], n_draws), 0.0, 0.032)
-    school_elast = np.clip(rng.normal(p0.school_outmig_elasticity, priors["school_elasticity_sd"], n_draws), 0.12, 0.78)
-    bench_drift = rng.normal(0.0, priors["benchmark_drift_sd"], n_draws)
+    # Layer 1: Baseline survey sampling error (ACS 90% MOE -> 1-sigma via z_0.95 = 1.64485)
+    z90 = 1.6448536
+    if include_sampling_error:
+        ba_sd_acs = (float(priors["acs_ba_plus_moe90_pp"]) / 100.0) / z90
+        adult_sd_acs = float(priors["acs_adult_25p_moe90_count"]) / z90
+        irs_cv = float(priors["irs_soi_migration_flow_cv"])
+        init_ba_share = np.clip(rng.normal(ba_share0, ba_sd_acs, n_draws), 0.08, 0.25)
+        init_adult = np.clip(rng.normal(adult0, adult_sd_acs, n_draws), 7000.0, 11500.0)
+        irs_in_mult = np.clip(rng.normal(1.0, irs_cv, n_draws), 0.65, 1.35)
+        irs_out_mult = np.clip(rng.normal(1.0, irs_cv, n_draws), 0.65, 1.35)
+    else:
+        init_ba_share = np.full(n_draws, ba_share0, dtype=np.float64)
+        init_adult = np.full(n_draws, adult0, dtype=np.float64)
+        irs_in_mult = np.ones(n_draws, dtype=np.float64)
+        irs_out_mult = np.ones(n_draws, dtype=np.float64)
+
+    # Layer 2: Structural & parametric transition uncertainty across 25,000 draws
+    if include_structural_uncertainty:
+        youth_ba = np.clip(
+            rng.normal(p0.youth_ba_prob + p0.youth_grad_prob, priors["youth_ba_prob_sd"], n_draws),
+            0.08,
+            0.42,
+        )
+        ba_out = np.clip(
+            rng.normal(rates0["ba_out_22_34"], priors["ba_outmigration_sd"], n_draws) * irs_out_mult,
+            0.04,
+            0.24,
+        )
+        non_ba_out = np.clip(rng.normal(rates0["non_ba_out_22_34"], 0.006, n_draws) * irs_out_mult, 0.01, 0.08)
+        ba_in = np.clip(rng.normal(rates0["ba_in_rate"], priors["ba_inmigration_sd"], n_draws) * irs_in_mult, 0.001, 0.032)
+        non_ba_in = np.clip(rng.normal(rates0["non_ba_in_rate"], priors["non_ba_inmigration_sd"], n_draws) * irs_in_mult, 0.004, 0.048)
+        seek_erosion = np.clip(rng.normal(p0.seek_erosion_rate, priors["seek_erosion_sd"], n_draws), 0.0, 0.032)
+        school_elast = np.clip(rng.normal(p0.school_outmig_elasticity, priors["school_elasticity_sd"], n_draws), 0.12, 0.78)
+        bench_drift = rng.normal(0.0, priors["benchmark_drift_sd"], n_draws)
+    else:
+        youth_ba = np.full(n_draws, p0.youth_ba_prob + p0.youth_grad_prob, dtype=np.float64)
+        ba_out = np.clip(rates0["ba_out_22_34"] * irs_out_mult, 0.04, 0.24)
+        non_ba_out = np.clip(rates0["non_ba_out_22_34"] * irs_out_mult, 0.01, 0.08)
+        ba_in = np.clip(rates0["ba_in_rate"] * irs_in_mult, 0.001, 0.032)
+        non_ba_in = np.clip(rates0["non_ba_in_rate"] * irs_in_mult, 0.004, 0.048)
+        seek_erosion = np.full(n_draws, p0.seek_erosion_rate, dtype=np.float64)
+        school_elast = np.full(n_draws, p0.school_outmig_elasticity, dtype=np.float64)
+        bench_drift = np.zeros(n_draws, dtype=np.float64)
 
     # Extract dynamic benchmark curves for horizon 0..200
     floor_curves = {}
@@ -104,9 +138,9 @@ def run_bayesian_monte_carlo(
         sub = bench_df[(bench_df["floor_id"] == fk) & (bench_df["horizon_year"] >= 0) & (bench_df["horizon_year"] <= max_horizon)]
         floor_curves[fk] = sub.sort_values("horizon_year")["ba_plus_share"].to_numpy(dtype=np.float64)
 
-    # Initialize adult 25+ stocks (N_BA, N_nonBA)
-    n_ba = np.full(n_draws, adult0 * ba_share0, dtype=np.float64)
-    n_non = np.full(n_draws, adult0 * (1.0 - ba_share0), dtype=np.float64)
+    # Initialize adult 25+ stocks (N_BA, N_nonBA) incorporating ACS sampling error when enabled
+    n_ba = init_adult * init_ba_share
+    n_non = init_adult * (1.0 - init_ba_share)
     ba_series_quantiles = []
 
     # Track first-passage times (np.inf if never crossed)
@@ -150,8 +184,8 @@ def run_bayesian_monte_carlo(
         if t == max_horizon:
             break
 
-        # Optional Markov regime-switching shock (e.g., macro/policy/remote-work shift)
-        if include_regime_switching:
+        # Optional Markov regime-switching shock (active only when structural uncertainty is enabled)
+        if include_regime_switching and include_structural_uncertainty:
             switches = rng.random(n_draws) < p_switch
             if np.any(switches):
                 regime_ba_boost[switches] = np.clip(
@@ -383,6 +417,60 @@ def evaluate_policy_matrix(cfg: dict, horizon_years: int = 50) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def compute_uncertainty_decomposition(
+    cfg: dict,
+    bench_df: pd.DataFrame,
+    n_draws: int = 10000,
+) -> dict:
+    """Partition total Bayesian posterior predictive uncertainty into two explicit layers:
+      Layer 1: Baseline survey sampling error (ACS 5-yr 90% MOE + IRS SOI flow CV)
+      Layer 2: Structural/parametric transition & stochastic regime-switching uncertainty
+    Evaluated at horizons t = 0, 10, 25, 50, 100, and 200 years.
+    """
+    df_samp, _ = run_bayesian_monte_carlo(
+        cfg, bench_df, n_draws=n_draws, max_horizon=200,
+        include_regime_switching=False, include_sampling_error=True, include_structural_uncertainty=False,
+    )
+    df_struc, _ = run_bayesian_monte_carlo(
+        cfg, bench_df, n_draws=n_draws, max_horizon=200,
+        include_regime_switching=True, include_sampling_error=False, include_structural_uncertainty=True,
+    )
+    df_tot, _ = run_bayesian_monte_carlo(
+        cfg, bench_df, n_draws=n_draws, max_horizon=200,
+        include_regime_switching=True, include_sampling_error=True, include_structural_uncertainty=True,
+    )
+
+    horizons_out = {}
+    for h in [0, 10, 25, 50, 100, 200]:
+        hw_s = float(df_samp.loc[df_samp["horizon_year"] == h, "ba_p95"].iloc[0] - df_samp.loc[df_samp["horizon_year"] == h, "ba_p05"].iloc[0]) * 50.0
+        hw_p = float(df_struc.loc[df_struc["horizon_year"] == h, "ba_p95"].iloc[0] - df_struc.loc[df_struc["horizon_year"] == h, "ba_p05"].iloc[0]) * 50.0
+        hw_t = float(df_tot.loc[df_tot["horizon_year"] == h, "ba_p95"].iloc[0] - df_tot.loc[df_tot["horizon_year"] == h, "ba_p05"].iloc[0]) * 50.0
+        v_s = hw_s ** 2
+        v_p = hw_p ** 2
+        v_sum = max(1e-12, v_s + v_p)
+        horizons_out[f"h{h}"] = {
+            "horizon_year": h,
+            "sampling_halfwidth_90_pp": round(hw_s, 3),
+            "structural_halfwidth_90_pp": round(hw_p, 3),
+            "total_halfwidth_90_pp": round(hw_t, 3),
+            "sampling_variance_share_pct": round(100.0 * v_s / v_sum, 1),
+            "structural_variance_share_pct": round(100.0 * v_p / v_sum, 1),
+            "total_credible_envelope_90_pct": [
+                round(float(df_tot.loc[df_tot["horizon_year"] == h, "ba_p05"].iloc[0]) * 100.0, 2),
+                round(float(df_tot.loc[df_tot["horizon_year"] == h, "ba_p95"].iloc[0]) * 100.0, 2),
+            ],
+        }
+    return {
+        "layer_1_inputs": {
+            "acs_ba_plus_moe90_pp": cfg["monte_carlo_priors"]["acs_ba_plus_moe90_pp"],
+            "acs_adult_25p_moe90_count": cfg["monte_carlo_priors"]["acs_adult_25p_moe90_count"],
+            "irs_soi_migration_flow_cv": cfg["monte_carlo_priors"]["irs_soi_migration_flow_cv"],
+        },
+        "framing": "Bayesian posterior predictive credible envelopes (p05, p25, p50, p75, p95) and conditional non-convergence probability mass; no frequentist confidence-level claims on 50-to-200-year horizons.",
+        "horizons": horizons_out,
+    }
+
+
 def run_impossibility_and_control() -> dict:
     """Execute full dynamical non-reachability, Monte Carlo, optimal control, and Shapley suite."""
     ensure_dirs()
@@ -403,9 +491,12 @@ def run_impossibility_and_control() -> dict:
     # 1. Stationary ceiling
     eq = compute_stationary_ceiling(cfg, default_sorting_params(cfg))
 
-    # 2. 25,000 Bayesian Monte Carlo trajectories (with regime switching)
+    # 2. 25,000 Bayesian Monte Carlo trajectories (combined sampling + structural + regime switching)
     mc_quantiles_df, mc_summary = run_bayesian_monte_carlo(cfg, bench_df, include_regime_switching=True)
     mc_quantiles_df.to_csv(OUTPUTS_DIR / "monte_carlo_fan_quantiles.csv", index=False)
+
+    # 2b. Explicit Layer 1 (survey sampling) vs Layer 2 (structural/stochastic) variance decomposition
+    uq_decomp = compute_uncertainty_decomposition(cfg, bench_df, n_draws=10000)
 
     # 3. Constrained optimal-control inverse solver
     control_res = solve_optimal_control_impulses(cfg, bench_df, hist_audit)
@@ -420,6 +511,7 @@ def run_impossibility_and_control() -> dict:
     master = {
         "stationary_ceiling": eq,
         "monte_carlo": mc_summary,
+        "uncertainty_decomposition": uq_decomp,
         "optimal_control": control_res,
         "shapley_decomposition": shapley_res,
         "policy_matrix": policy_df.to_dict(orient="records"),

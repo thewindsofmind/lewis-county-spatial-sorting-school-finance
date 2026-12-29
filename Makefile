@@ -1,9 +1,9 @@
 PYTHON ?= .venv/Scripts/python.exe
 PYTEST ?= .venv/Scripts/pytest.exe
 
-.PHONY: all ingest rake benchmarks demographic seek commuting audit impossibility figures manuscript test clean
+.PHONY: all ingest rake benchmarks demographic seek commuting audit hindcast impossibility figures manuscript test clean
 
-all: ingest rake benchmarks demographic seek commuting audit impossibility figures manuscript test
+all: ingest rake benchmarks demographic seek commuting audit hindcast impossibility figures manuscript test
 
 ingest:
 	$(PYTHON) -m src.data_ingest
@@ -25,6 +25,9 @@ commuting:
 
 audit:
 	$(PYTHON) -m src.historical_outer_ring_audit
+
+hindcast:
+	$(PYTHON) -m src.historical_hindcast
 
 impossibility:
 	$(PYTHON) -m src.impossibility_and_control

@@ -6,7 +6,7 @@
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests: 7/7 Invariants Passing](https://img.shields.io/badge/tests-7%2F7%20passing-brightgreen.svg)](tests/test_invariants.py)
+[![Tests: 9/9 Invariants Passing](https://img.shields.io/badge/tests-9%2F9%20passing-brightgreen.svg)](tests/test_invariants.py)
 
 ---
 
@@ -80,6 +80,18 @@ Across all 3,143 U.S. counties, **694 rural counties** lay 60–90 miles from a 
 
 ---
 
+## Epistemic Accuracy, Hindcast Validation, and Uncertainty Quantification
+
+Rather than issuing uncalibrated multi-decade confidence claims, this study partitions every output into **three explicit epistemic tiers** and validates medium-horizon predictive accuracy via strict temporal holdout hindcasts (`src/historical_hindcast.py`) across all **1,993 U.S. non-metropolitan counties** (5,000 posterior predictive draws per window, zero leakage from post-cutoff ACS or IRS releases):
+
+| Epistemic Tier | Horizon & Scope | Empirical Accuracy & Uncertainty Partition |
+|---|---|---|
+| **Tier 1: Exact Mathematical & Accounting Identities** | Base-year raking & dynamical operator | IPF raking $\max L_1 = 8.19 \times 10^{-12} < 10^{-8}$; calibrated spectral radius $\rho = 0.99621$; stationary attainment ceiling $s_{\text{eq}} = 20.0\%$; exact 4-channel Shapley additivity residual $= 1.11 \times 10^{-16}$. |
+| **Tier 2: Cohort-Momentum Projections** | 10–25 years (strict out-of-sample hindcast, $N = 1,993$ non-metro counties) | **14-yr holdout (1990–2010 $\rightarrow$ 2024):** MAE = **1.84 pp**, RMSE = **2.14 pp**, bias = `+1.71 pp`, empirical 50/90/95% coverage = **23.8% / 64.8% / 77.7%** (Lewis County error = **`+0.03 pp`**, inside 50%/90%/95% intervals).<br>**24-yr holdout (1980–2000 $\rightarrow$ 2024):** MAE = **2.09 pp**, RMSE = **2.50 pp**, bias = `+1.56 pp`, empirical 50/90/95% coverage = **35.1% / 79.9% / 88.5%** (Lewis County error = **`+0.40 pp`**, inside 50%/90%/95% intervals). |
+| **Tier 3: Conditional Dynamical Stress Tests** | 50–200 years (distance from urban parity under stationary sorting) | Reported strictly as **Bayesian posterior predictive credible envelopes (p05, p25, p50, p75, p95)** and **conditional non-convergence probability mass**—never frequentist confidence intervals. Two-layer variance partitioning confirms **Layer 1 survey sampling error** (ACS 5-yr 90% MOE $\pm 1.60$ pp; IRS SOI flow CV 8.5%) drives **100.0%** of variance at $t=0$ (`[13.71%, 16.94%]`) and **16.2%** at $t=10$, while **Layer 2 structural/stochastic transition uncertainty** dominates at $t=50$ (**96.6%**) and $t=100$ (**97.9%**). |
+
+---
+
 ## Data Provenance & Offline Parametric Priors
 
 All federal and state sources are audited by `src/data_ingest.py` (`python -m src.data_ingest --live`) and cached deterministically in `data/processed/` alongside `study_warehouse.duckdb` and `data_provenance.json`:
@@ -108,6 +120,9 @@ All federal and state sources are audited by `src/data_ingest.py` (`python -m sr
 | 3,143-County Historical Audit (1970–2024) | Public-Policy Comparison Matrix (2074) |
 |:---:|:---:|
 | ![Figure 5](figures/fig5_historical_3143_county_audit.png) | ![Figure 6](figures/fig6_policy_comparison_matrix.png) |
+
+### Out-of-Sample Historical Hindcast & Coverage Calibration
+![Figure 7](figures/fig7_historical_hindcast_calibration.png)
 
 ---
 

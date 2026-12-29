@@ -1,0 +1,75 @@
+{
+  "methodology": "Strict temporal holdout validation across all U.S. non-metropolitan counties (zero post-cutoff leakage)",
+  "n_nonmetro_counties": 1993,
+  "n_posterior_draws_per_window": 1000,
+  "windows": {
+    "window_1980_2000_to_2024": {
+      "window_id": "1980_2000_to_2024",
+      "train_start_year": 1980,
+      "train_end_year": 2000,
+      "target_year": 2024,
+      "horizon_years": 24,
+      "n_nonmetro_counties": 1993,
+      "n_posterior_draws": 1000,
+      "mae_pp": 2.087,
+      "rmse_pp": 2.497,
+      "mean_bias_pp": 1.552,
+      "empirical_coverage_50": 0.3527,
+      "empirical_coverage_90": 0.7988,
+      "empirical_coverage_95": 0.8816,
+      "calibrated_beta": [
+        0.001027,
+        0.011367,
+        7.4e-05
+      ],
+      "training_annual_sigma_pp": 0.1103,
+      "lewis_county_21135": {
+        "ba_cutoff": 0.098,
+        "ba_obs_2024": 0.153,
+        "ba_pred_p50": 0.15746,
+        "ba_pred_p05": 0.12343,
+        "ba_pred_p95": 0.18869,
+        "ba_pred_p025": 0.11614,
+        "ba_pred_p975": 0.19438,
+        "error_pp": 0.446,
+        "in_50_pi": true,
+        "in_90_pi": true,
+        "in_95_pi": true
+      }
+    },
+    "window_1990_2010_to_2024": {
+      "window_id": "1990_2010_to_2024",
+      "train_start_year": 1990,
+      "train_end_year": 2010,
+      "target_year": 2024,
+      "horizon_years": 14,
+      "n_nonmetro_counties": 1993,
+      "n_posterior_draws": 1000,
+      "mae_pp": 1.841,
+      "rmse_pp": 2.141,
+      "mean_bias_pp": 1.711,
+      "empirical_coverage_50": 0.2348,
+      "empirical_coverage_90": 0.6478,
+      "empirical_coverage_95": 0.7742,
+      "calibrated_beta": [
+        0.000144,
+        0.016088,
+        0.000115
+      ],
+      "training_annual_sigma_pp": 0.1059,
+      "lewis_county_21135": {
+        "ba_cutoff": 0.118,
+        "ba_obs_2024": 0.153,
+        "ba_pred_p50": 0.15351,
+        "ba_pred_p05": 0.13158,
+        "ba_pred_p95": 0.17651,
+        "ba_pred_p025": 0.12781,
+        "ba_pred_p975": 0.17929,
+        "error_pp": 0.051,
+        "in_50_pi": true,
+        "in_90_pi": true,
+        "in_95_pi": true
+      }
+    }
+  }
+}

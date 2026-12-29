@@ -25,8 +25,10 @@ from src.demographic_sorting_engine import (
     step_cohort_markov,
 )
 from src.frontier_benchmarks import build_benchmark_trajectories
+from src.historical_hindcast import run_historical_hindcast
 from src.impossibility_and_control import (
     compute_exact_shapley_decomposition,
+    compute_uncertainty_decomposition,
     run_bayesian_monte_carlo,
 )
 from src.ipf_raking import run_ipf_raking
@@ -135,3 +137,34 @@ def test_monte_carlo_deterministic_reproducibility(cfg):
     assert sum1 == sum2
     # Conditional non-reachability: 100-yr non-convergence mass for Floor A must be near 1.0
     assert sum1["floors"]["floor_a"]["non_convergence_prob_h100"] > 0.99
+
+
+def test_historical_hindcast_holdout_and_coverage():
+    """Verify strict temporal holdout isolation, finite MAE/RMSE bounds, and valid coverage in [0, 1]."""
+    preds, summary = run_historical_hindcast(n_draws=1000)
+    assert len(summary["windows"]) == 2
+    for wkey, w in summary["windows"].items():
+        # Strict temporal holdout isolation: training cutoff must strictly precede validation target
+        assert w["train_start_year"] < w["train_end_year"] < w["target_year"]
+        assert np.isfinite(w["mae_pp"]) and 0.0 < w["mae_pp"] < 10.0
+        assert np.isfinite(w["rmse_pp"]) and w["rmse_pp"] >= w["mae_pp"]
+        assert 0.0 <= w["empirical_coverage_50"] <= 1.0
+        assert 0.0 <= w["empirical_coverage_90"] <= 1.0
+        assert 0.0 <= w["empirical_coverage_95"] <= 1.0
+        assert w["empirical_coverage_50"] <= w["empirical_coverage_90"] <= w["empirical_coverage_95"]
+        assert "lewis_county_21135" in w
+    assert "21135" in set(preds["fips"].astype(str))
+
+
+def test_uncertainty_layer_decomposition(cfg):
+    """Verify explicit partition of survey sampling error vs structural transition uncertainty."""
+    bench_df, _ = build_benchmark_trajectories(cfg, max_horizon=200)
+    uq = compute_uncertainty_decomposition(cfg, bench_df, n_draws=1000)
+    h0 = uq["horizons"]["h0"]
+    h100 = uq["horizons"]["h100"]
+    # At t=0 survey sampling error dominates; by t=100 structural uncertainty dominates
+    assert h0["sampling_variance_share_pct"] > 95.0
+    assert h100["structural_variance_share_pct"] > h0["structural_variance_share_pct"]
+    assert np.isclose(
+        h100["sampling_variance_share_pct"] + h100["structural_variance_share_pct"], 100.0, atol=0.2
+    )

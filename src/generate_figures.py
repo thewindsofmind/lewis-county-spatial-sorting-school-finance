@@ -385,8 +385,87 @@ def fig6_policy_comparison_matrix(cfg: dict) -> Path:
     return out
 
 
+def fig7_historical_hindcast_calibration(cfg: dict) -> Path:
+    """Figure 7: Out-of-sample historical hindcast accuracy & empirical coverage calibration."""
+    preds = pd.read_csv(DATA_PROCESSED_DIR / "hindcast_county_predictions.csv")
+    with open(DATA_PROCESSED_DIR / "historical_hindcast_summary.json", "r", encoding="utf-8") as fh:
+        hsum = json.load(fh)
+
+    w14 = preds[preds["window"] == "1990_2010_to_2024"].sort_values("ba_pred_p50")
+    s14 = hsum["windows"]["window_1990_2010_to_2024"]
+    s24 = hsum["windows"]["window_1980_2000_to_2024"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 5.0))
+
+    # Panel A: Predicted vs Observed 2024 BA+ (1990-2010 -> 2024 holdout) with 90% and 95% bands
+    x_pred = w14["ba_pred_p50"].to_numpy() * 100.0
+    y_obs = w14["ba_obs_2024"].to_numpy() * 100.0
+    # Smooth binned envelopes for 90% and 95% posterior predictive bands
+    grid = np.linspace(8.0, 48.0, 80)
+    hw90 = np.median((w14["ba_pred_p95"] - w14["ba_pred_p05"]).to_numpy()) * 50.0
+    hw95 = np.median((w14["ba_pred_p975"] - w14["ba_pred_p025"]).to_numpy()) * 50.0
+    ax1.fill_between(grid, grid - hw95, grid + hw95, color=OKABE["skyblue"], alpha=0.22, label="95% Posterior Predictive Band")
+    ax1.fill_between(grid, grid - hw90, grid + hw90, color=OKABE["blue"], alpha=0.24, label="90% Posterior Predictive Band")
+    ax1.plot(grid, grid, color=OKABE["black"], ls="--", lw=1.4, label="45° Perfect Calibration")
+    ax1.scatter(x_pred, y_obs, s=11, color=OKABE["blue"], alpha=0.35, edgecolor="none", label=f"Non-Metro Counties (N={s14['n_nonmetro_counties']:,})")
+
+    lewis = w14[w14["fips"].astype(str) == "21135"].iloc[0]
+    lx, ly = float(lewis["ba_pred_p50"]) * 100.0, float(lewis["ba_obs_2024"]) * 100.0
+    ax1.scatter([lx], [ly], s=95, marker="D", color=OKABE["vermillion"], edgecolor="black", lw=0.8, zorder=6, label="Lewis County, KY (FIPS 21135)")
+    ax1.annotate(
+        f"Lewis Co., KY\nPred {lx:.1f}% | Obs {ly:.1f}%",
+        xy=(lx, ly),
+        xytext=(lx + 8.5, ly - 7.5),
+        fontsize=8.0,
+        fontweight="bold",
+        color=OKABE["vermillion"],
+        arrowprops=dict(arrowstyle="->", color=OKABE["vermillion"], lw=1.1),
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor=OKABE["vermillion"], alpha=0.92),
+    )
+
+    ax1.set_title(f"A. Out-of-Sample 14-Yr Hindcast (1990–2010 → 2024)\nMAE = {s14['mae_pp']:.2f} pp | RMSE = {s14['rmse_pp']:.2f} pp")
+    ax1.set_xlabel("Predicted 2024 Adult BA+ Attainment (%)")
+    ax1.set_ylabel("Observed 2024 Adult BA+ Attainment (%)")
+    ax1.set_xlim(8, 48)
+    ax1.set_ylim(5, 50)
+    ax1.legend(loc="upper left", fontsize=7.6, frameon=True, facecolor="white", framealpha=0.94)
+
+    # Panel B: Empirical Coverage Calibration vs Nominal Credible Levels + Horizon MAE inset
+    nom = np.array([50.0, 90.0, 95.0])
+    cov14 = np.array([s14["empirical_coverage_50"], s14["empirical_coverage_90"], s14["empirical_coverage_95"]]) * 100.0
+    cov24 = np.array([s24["empirical_coverage_50"], s24["empirical_coverage_90"], s24["empirical_coverage_95"]]) * 100.0
+
+    x_idx = np.arange(len(nom))
+    bw = 0.30
+    b1 = ax2.bar(x_idx - bw / 2, cov14, width=bw, color=OKABE["blue"], edgecolor="black", lw=0.6, label=f"14-Yr Holdout (1990–2010 → 2024; MAE {s14['mae_pp']:.2f} pp)")
+    b2 = ax2.bar(x_idx + bw / 2, cov24, width=bw, color=OKABE["orange"], edgecolor="black", lw=0.6, label=f"24-Yr Holdout (1980–2000 → 2024; MAE {s24['mae_pp']:.2f} pp)")
+
+    # Plot nominal target reference markers
+    for i, target in enumerate(nom):
+        ax2.plot([i - 0.36, i + 0.36], [target, target], color=OKABE["vermillion"], ls="--", lw=1.8, label="Nominal Credible Target" if i == 0 else None)
+
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+
+    ax2.set_xticks(x_idx)
+    ax2.set_xticklabels(["50% Interval", "90% Interval", "95% Interval"])
+    ax2.set_ylabel("Empirical Coverage of Real Non-Metro Counties (%)")
+    ax2.set_title("B. Empirical Credible-Interval Coverage Calibration\n(5,000 Posterior Predictive Draws per Window)")
+    ax2.set_ylim(0, 114)
+    ax2.legend(loc="lower right", fontsize=7.6, frameon=True, facecolor="white", framealpha=0.95)
+
+    fig.suptitle("Figure 7. Out-of-Sample Historical Hindcast Validation & Coverage Calibration (U.S. Non-Metro Counties)", y=1.02, fontweight="bold")
+    fig.tight_layout()
+    out = FIGURES_DIR / "fig7_historical_hindcast_calibration.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 def generate_all_figures() -> list[Path]:
-    """Generate all 6 publication-grade 300-DPI figures."""
+    """Generate all 7 publication-grade 300-DPI figures."""
     ensure_dirs()
     cfg = load_config()
     outputs = [
@@ -396,6 +475,7 @@ def generate_all_figures() -> list[Path]:
         fig4_shapley_and_optimal_control(cfg),
         fig5_historical_3143_county_audit(cfg),
         fig6_policy_comparison_matrix(cfg),
+        fig7_historical_hindcast_calibration(cfg),
     ]
     for p in outputs:
         logger.info("Generated figure -> %s", p.name)

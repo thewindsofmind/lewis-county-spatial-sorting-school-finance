@@ -160,7 +160,11 @@ commuting_shed:
   remote_worker_land_price_elasticity: 0.28
 
 monte_carlo_priors:
-  # Prior standard deviations for Bayesian posterior predictive draws
+  # Layer 1: Baseline survey sampling error (published Census ACS 5-yr 90% MOE & IRS SOI small-sample variance)
+  acs_ba_plus_moe90_pp: 1.60
+  acs_adult_25p_moe90_count: 290.0
+  irs_soi_migration_flow_cv: 0.085
+  # Layer 2: Parametric & stochastic transition uncertainty priors for 25,000 Bayesian draws
   youth_ba_prob_sd: 0.025
   ba_outmigration_sd: 0.018
   ba_inmigration_sd: 0.0016

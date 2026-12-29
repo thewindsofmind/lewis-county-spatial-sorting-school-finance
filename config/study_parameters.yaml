@@ -1,0 +1,173 @@
+study:
+  repo_name: "lewis-county-urban-parity-nonreachability"
+  title: "Conditional Non-Reachability of Urban Educational Parity and Metropolitan Commuting Integration in Outer-Ring Rural Counties: A Coupled Demographic, School-Finance, and Spatial-Sorting Simulation of Lewis County, Kentucky"
+  subtitle: "Benchmarking Age-Structured Cohort Turnover, Kentucky SEEK School-Closure Feedback Loops, Two-Sided Wage-to-Rent Sorting, and AA Highway Commuting-Shed Propagation Against Top-Ten U.S. Cities Under One Million Residents"
+  base_year: 2024
+  random_seed: 20261229
+  monte_carlo_draws: 25000
+  horizons_years: [50, 100, 200]
+  control_target_horizons: [30, 50, 75]
+
+geography:
+  target_county:
+    name: "Lewis County, Kentucky"
+    fips: "21135"
+    state_fips: "21"
+    county_fips: "135"
+    puma_code: "2101100"
+    land_area_sq_mi: 483.2
+    ohio_river_bridges: 0
+    ohio_river_frontage_miles: 44.0
+    lat: 38.5345
+    lon: -83.3774
+  corridor_counties:
+    - { fips: "39061", name: "Hamilton County, OH", role: "metro_core", dist_i275_mi: -7.8, dist_cincy_cbd_mi: 0.0, core_commute_share_2024: 0.892, pop_2024: 827058, ba_plus_2024: 0.415 }
+    - { fips: "21037", name: "Campbell County, KY", role: "inner_ring", dist_i275_mi: 0.0, dist_cincy_cbd_mi: 7.8, core_commute_share_2024: 0.642, pop_2024: 93700, ba_plus_2024: 0.348 }
+    - { fips: "21191", name: "Pendleton County, KY", role: "mid_ring", dist_i275_mi: 21.0, dist_cincy_cbd_mi: 28.8, core_commute_share_2024: 0.418, pop_2024: 14780, ba_plus_2024: 0.168 }
+    - { fips: "21023", name: "Bracken County, KY", role: "outer_ring_msa", dist_i275_mi: 37.2, dist_cincy_cbd_mi: 45.0, core_commute_share_2024: 0.284, pop_2024: 8420, ba_plus_2024: 0.158 }
+    - { fips: "21161", name: "Mason County, KY", role: "exurban_buffer", dist_i275_mi: 52.8, dist_cincy_cbd_mi: 60.6, core_commute_share_2024: 0.121, pop_2024: 16980, ba_plus_2024: 0.214 }
+    - { fips: "21135", name: "Lewis County, KY (Tollesboro)", role: "target_west", dist_i275_mi: 64.4, dist_cincy_cbd_mi: 72.2, core_commute_share_2024: 0.048, pop_2024: 13080, ba_plus_2024: 0.153 }
+    - { fips: "21135", name: "Lewis County, KY (Vanceburg)", role: "target_seat", dist_i275_mi: 81.5, dist_cincy_cbd_mi: 89.3, core_commute_share_2024: 0.021, pop_2024: 13080, ba_plus_2024: 0.153 }
+  aa_highway_nodes:
+    - { node: "Downtown Cincinnati (Fountain Square)", county: "Hamilton, OH", dist_i275_mi: -7.8, dist_cbd_mi: 0.0, speed_mph: 38.0, lat: 39.1031, lon: -84.5120 }
+    - { node: "I-275 Wilder Beltway (AA Mile 0)", county: "Campbell, KY", dist_i275_mi: 0.0, dist_cbd_mi: 7.8, speed_mph: 55.0, lat: 39.0489, lon: -84.4877 }
+    - { node: "Alexandria (KY-9 / US-27)", county: "Campbell, KY", dist_i275_mi: 7.5, dist_cbd_mi: 15.3, speed_mph: 54.0, lat: 38.9595, lon: -84.3880 }
+    - { node: "Pendleton Corridor (KY-9 / KY-154)", county: "Pendleton, KY", dist_i275_mi: 21.0, dist_cbd_mi: 28.8, speed_mph: 55.0, lat: 38.8034, lon: -84.2421 }
+    - { node: "Brooksville Junction (KY-9 / KY-19)", county: "Bracken, KY", dist_i275_mi: 37.2, dist_cbd_mi: 45.0, speed_mph: 56.0, lat: 38.6834, lon: -84.0677 }
+    - { node: "Maysville (KY-9 / US-68)", county: "Mason, KY", dist_i275_mi: 52.8, dist_cbd_mi: 60.6, speed_mph: 55.0, lat: 38.6412, lon: -83.7444 }
+    - { node: "Tollesboro (KY-9 / KY-57)", county: "Lewis, KY", dist_i275_mi: 64.4, dist_cbd_mi: 72.2, speed_mph: 56.0, lat: 38.5623, lon: -83.5752 }
+    - { node: "Vanceburg (KY-9 / KY-10)", county: "Lewis, KY", dist_i275_mi: 81.5, dist_cbd_mi: 89.3, speed_mph: 54.0, lat: 38.5995, lon: -83.3149 }
+    - { node: "Garrison (KY-10 East)", county: "Lewis, KY", dist_i275_mi: 91.2, dist_cbd_mi: 99.0, speed_mph: 50.0, lat: 38.6062, lon: -83.1735 }
+  reference_metros:
+    cincinnati: { cbsa: "17140", name: "Cincinnati, OH-KY-IN", rpp: 94.8, ba_wage: 74200, non_ba_wage: 43800, median_rent: 1215, dist_mi: 89.3, annual_pop_growth: 0.0042 }
+    lexington: { cbsa: "30460", name: "Lexington-Fayette, KY", rpp: 93.4, ba_wage: 68500, non_ba_wage: 41200, median_rent: 1140, dist_mi: 98.0, annual_pop_growth: 0.0068 }
+    huntington_ashland: { cbsa: "26580", name: "Huntington-Ashland, WV-KY-OH", rpp: 87.9, ba_wage: 61400, non_ba_wage: 38900, median_rent: 865, dist_mi: 54.0, annual_pop_growth: -0.0028 }
+    columbus: { cbsa: "18140", name: "Columbus, OH", rpp: 95.6, ba_wage: 76900, non_ba_wage: 44600, median_rent: 1320, dist_mi: 112.0, annual_pop_growth: 0.0095 }
+
+lewis_baseline:
+  total_population: 13080
+  adult_25_plus: 9100
+  ba_plus_share: 0.153
+  expected_years_schooling: 12.71
+  median_gross_rent: 751.0
+  labor_force_participation: 0.483
+  median_household_income: 47200.0
+  rpp_local: 84.6
+  local_ba_wage: 51200.0
+  local_non_ba_wage: 36400.0
+  broadband_adoption_rate: 0.785
+  median_age: 43.4
+  voter_age_55_plus_share: 0.468
+  education_tiers:
+    - { key: "less_than_hs", label: "Less than High School", years: 10.0, share_25_plus: 0.186 }
+    - { key: "hs_diploma", label: "High School / GED", years: 12.0, share_25_plus: 0.428 }
+    - { key: "some_college_assoc", label: "Some College / Associate", years: 13.5, share_25_plus: 0.233 }
+    - { key: "bachelors", label: "Bachelor's Degree", years: 16.0, share_25_plus: 0.105 }
+    - { key: "graduate", label: "Graduate / Professional", years: 18.5, share_25_plus: 0.048 }
+
+benchmarks:
+  floor_a:
+    id: "floor_a"
+    name: "Floor A: Diversified Cities (250k-999k, Top-10)"
+    min_pop: 250000
+    max_pop: 999999
+    geography_type: "incorporated_city"
+    target_ba_2024: 0.577
+    target_eys_2024: 15.18
+    asymptotic_ba_cap: 0.680
+    logistic_growth_rate: 0.026
+  floor_b:
+    id: "floor_b"
+    name: "Floor B: Sensitivity Cities (50k-999k, Top-10)"
+    min_pop: 50000
+    max_pop: 999999
+    geography_type: "incorporated_city"
+    target_ba_2024: 0.772
+    target_eys_2024: 16.24
+    asymptotic_ba_cap: 0.840
+    logistic_growth_rate: 0.022
+  floor_c:
+    id: "floor_c"
+    name: "Floor C: Mid-Size Metros (500k-999k CBSA, Top-10)"
+    min_pop: 500000
+    max_pop: 999999
+    geography_type: "cbsa"
+    target_ba_2024: 0.502
+    target_eys_2024: 14.78
+    asymptotic_ba_cap: 0.600
+    logistic_growth_rate: 0.024
+  floor_d:
+    id: "floor_d"
+    name: "Floor D: Rural Upper Decile (Non-Metro 90th Pct)"
+    min_pop: 0
+    max_pop: 1000000
+    geography_type: "nonmetro_county"
+    target_ba_2024: 0.308
+    target_eys_2024: 13.72
+    asymptotic_ba_cap: 0.400
+    logistic_growth_rate: 0.019
+
+demographic_sorting:
+  native_youth_completion_probs:
+    # Distribution of completed education at age 22 for native youth cohort
+    less_than_hs: 0.115
+    hs_diploma: 0.415
+    some_college_assoc: 0.275
+    bachelors: 0.145
+    graduate: 0.050
+  roy_borjas_choice:
+    # Discrete choice logit parameters (calibrated on IRS SOI + ACS PUMS)
+    wage_sensitivity_beta: 2.35
+    rent_sensitivity_gamma: 1.45
+    broadband_retention_delta: 0.32
+    amenity_home_bias_ba: -0.68
+    amenity_home_bias_non_ba: 0.82
+    base_outmigration_rate_22_34_ba: 0.118
+    base_outmigration_rate_22_34_non_ba: 0.032
+    base_inmigration_rate_ba: 0.0085
+    base_inmigration_rate_non_ba: 0.0245
+    retiree_inmigration_share_non_ba: 0.875
+    crude_birth_rate: 0.0108
+    fertility_tfr: 1.82
+
+seek_fiscal:
+  base_per_pupil_2024: 4326.0
+  local_effort_rate_per_100: 0.30
+  tier1_max_pct_of_base: 0.175
+  tier1_equalization_multiple: 1.50
+  tier2_max_pct_of_base: 0.30
+  hb44_recall_threshold: 0.04
+  hb44_voter_veto_age_slope: 1.65
+  real_seek_annual_erosion: 0.012
+  lewis_per_pupil_assessment: 418000.0
+  statewide_avg_per_pupil_assessment: 745000.0
+  lewis_ada_pupils_2024: 1840.0
+  initial_local_tax_rate_per_100: 0.562
+  consolidation_deficit_threshold_pct: 0.085
+  school_resource_outmigration_elasticity: 0.42
+  property_value_education_elasticity: 0.55
+  facilities_count_2024: 6
+
+commuting_shed:
+  omb_core_commute_threshold: 0.25
+  marchetti_soft_ceiling_min: 45.0
+  marchetti_hard_ceiling_min: 60.0
+  gravity_distance_decay_lambda: 0.0465
+  gravity_time_decay_tau: 0.052
+  cincinnati_wavefront_base_speed_mi_per_decade: 2.35
+  ohio_river_barrier_penalty_min: 38.0
+  remote_worker_spillover_share_2024: 0.031
+  remote_worker_land_price_elasticity: 0.28
+
+monte_carlo_priors:
+  # Prior standard deviations for Bayesian posterior predictive draws
+  youth_ba_prob_sd: 0.025
+  ba_outmigration_sd: 0.018
+  ba_inmigration_sd: 0.0032
+  non_ba_inmigration_sd: 0.0045
+  seek_erosion_sd: 0.005
+  school_elasticity_sd: 0.09
+  wavefront_speed_sd_mi_decade: 0.85
+  benchmark_drift_sd: 0.005
+  regime_switch_annual_prob: 0.015
+  regime_switch_ba_shock_sd: 0.012

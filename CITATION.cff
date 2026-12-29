@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, data pipeline, or simulation results, please cite it as below."
+title: "Conditional Non-Reachability of Urban Educational Parity and Metropolitan Commuting Integration in Outer-Ring Rural Counties: A Coupled Demographic, School-Finance, and Spatial-Sorting Simulation of Lewis County, Kentucky"
+version: "1.0.0"
+date-released: "2026-12-29"
+license: "MIT"
+repository-code: "https://github.com/lewis-county-urban-parity-nonreachability/lewis-county-urban-parity-nonreachability"
+authors:
+  - family-names: "Computational Spatial Demography Research Group"
+    given-names: "Lewis County Policy Lab"
+keywords:
+  - computational economics
+  - spatial demography
+  - dynamical systems
+  - Kentucky SEEK school finance
+  - Roy-Borjas spatial sorting
+  - commuting shed
+  - Lewis County Kentucky
+  - non-reachability

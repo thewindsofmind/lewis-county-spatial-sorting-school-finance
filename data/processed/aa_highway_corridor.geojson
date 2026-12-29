@@ -1,0 +1,16 @@
+{
+"type": "FeatureCollection",
+"name": "aa_highway_corridor",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "node": "Downtown Cincinnati (Fountain Square)", "county": "Hamilton, OH", "dist_i275_mi": -7.8, "dist_cbd_mi": 0.0, "segment_speed_mph": 38.0, "drive_time_cbd_min": 0.0, "drive_time_i275_min": 0.0 }, "geometry": { "type": "Point", "coordinates": [ -84.512, 39.1031 ] } },
+{ "type": "Feature", "properties": { "node": "I-275 Wilder Beltway (AA Mile 0)", "county": "Campbell, KY", "dist_i275_mi": 0.0, "dist_cbd_mi": 7.8, "segment_speed_mph": 55.0, "drive_time_cbd_min": 8.5, "drive_time_i275_min": 0.0 }, "geometry": { "type": "Point", "coordinates": [ -84.4877, 39.0489 ] } },
+{ "type": "Feature", "properties": { "node": "Alexandria (KY-9 / US-27)", "county": "Campbell, KY", "dist_i275_mi": 7.5, "dist_cbd_mi": 15.3, "segment_speed_mph": 54.0, "drive_time_cbd_min": 16.8, "drive_time_i275_min": 4.5 }, "geometry": { "type": "Point", "coordinates": [ -84.388, 38.9595 ] } },
+{ "type": "Feature", "properties": { "node": "Pendleton Corridor (KY-9 / KY-154)", "county": "Pendleton, KY", "dist_i275_mi": 21.0, "dist_cbd_mi": 28.8, "segment_speed_mph": 55.0, "drive_time_cbd_min": 31.6, "drive_time_i275_min": 19.3 }, "geometry": { "type": "Point", "coordinates": [ -84.2421, 38.8034 ] } },
+{ "type": "Feature", "properties": { "node": "Brooksville Junction (KY-9 / KY-19)", "county": "Bracken, KY", "dist_i275_mi": 37.2, "dist_cbd_mi": 45.0, "segment_speed_mph": 56.0, "drive_time_cbd_min": 48.9, "drive_time_i275_min": 36.6 }, "geometry": { "type": "Point", "coordinates": [ -84.0677, 38.6834 ] } },
+{ "type": "Feature", "properties": { "node": "Maysville (KY-9 / US-68)", "county": "Mason, KY", "dist_i275_mi": 52.8, "dist_cbd_mi": 60.6, "segment_speed_mph": 55.0, "drive_time_cbd_min": 65.9, "drive_time_i275_min": 53.6 }, "geometry": { "type": "Point", "coordinates": [ -83.7444, 38.6412 ] } },
+{ "type": "Feature", "properties": { "node": "Tollesboro (KY-9 / KY-57)", "county": "Lewis, KY", "dist_i275_mi": 64.4, "dist_cbd_mi": 72.2, "segment_speed_mph": 56.0, "drive_time_cbd_min": 78.4, "drive_time_i275_min": 66.1 }, "geometry": { "type": "Point", "coordinates": [ -83.5752, 38.5623 ] } },
+{ "type": "Feature", "properties": { "node": "Vanceburg (KY-9 / KY-10)", "county": "Lewis, KY", "dist_i275_mi": 81.5, "dist_cbd_mi": 89.3, "segment_speed_mph": 54.0, "drive_time_cbd_min": 97.4, "drive_time_i275_min": 85.1 }, "geometry": { "type": "Point", "coordinates": [ -83.3149, 38.5995 ] } },
+{ "type": "Feature", "properties": { "node": "Garrison (KY-10 East)", "county": "Lewis, KY", "dist_i275_mi": 91.2, "dist_cbd_mi": 99.0, "segment_speed_mph": 50.0, "drive_time_cbd_min": 109.0, "drive_time_i275_min": 96.7 }, "geometry": { "type": "Point", "coordinates": [ -83.1735, 38.6062 ] } }
+]
+}

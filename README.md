@@ -1,8 +1,6 @@
-# Conditional Non-Reachability of Urban Educational Parity and Metropolitan Commuting Integration in Outer-Ring Rural Counties
+# Spatial Skill Sorting, School-Finance Equilibrium, and Commuting-Shed Dynamics in Outer-Ring Rural Counties: A Policy Simulation of Lewis County, Kentucky
 
-### A Coupled Demographic, School-Finance, and Spatial-Sorting Simulation of Lewis County, Kentucky
-
-**Subtitle:** *Benchmarking Age-Structured Cohort Turnover, Kentucky SEEK School-Closure Feedback Loops, Two-Sided Wage-to-Rent Sorting, and AA Highway Commuting-Shed Propagation Against Top-Ten U.S. Cities Under One Million Residents*
+**Subtitle:** *Modeling Age-Structured Cohort Turnover, Kentucky SEEK and House Bill 44 Fiscal Constraints, Two-Sided Wage-to-Rent Sorting, and AA Highway Commuting Propagation*
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -10,12 +8,14 @@
 
 ---
 
-## Executive Overview
+## Executive Overview & Applied-Workforce Scope
 
-This repository provides a complete, reproducible, publication-grade computational economics, spatial demography, and dynamical-systems policy study resolving two coupled empirical horizons for **Lewis County, Kentucky (FIPS 21135)** (~13,080 total residents, ~9,100 adults aged 25+, 15.3% bachelor's degree or higher, 12.71 expected years of schooling, $751 median gross rent, 48.3% labor force participation, and 0 Ohio River bridges along 44 miles of northern river frontage):
+> **Comparative Benchmark Framing:** Rural counties sustain vital agricultural, skilled-trades, forestry, healthcare, and industrial-technician workforces whose economic and civic value is not captured by four-year college degree shares. This study evaluates urban bachelor's-degree thresholds strictly as comparative spatial benchmarks to quantify **net credential export** and **two-sided wage-to-rent sorting**, while focusing policy recommendations on **school-finance stability (Kentucky SEEK and House Bill 44 reform)**, **technical and associate career pathways**, and **regional connectivity**.
 
-1. **Urban Educational Parity Horizon:** Can Lewis County's 25+ adult population converge to the average bachelor's-plus attainment and expected years of schooling (EYS) of the top ten highest-educated U.S. cities under 1,000,000 residents? We explicitly contrast **Floor A** (diversified cities 250k–999k: **57.7% BA+**) against **Floor B** (50k–999k sensitivity floor: **77.2% BA+**, quantifying **+19.5 pp** of small college-town and inner-suburb denominator distortion), **Floor C** (500k–999k metropolitan CBSAs: **50.2% BA+**), and **Floor D** (90th percentile of non-metropolitan U.S. counties: **30.8% BA+**).
-2. **Cincinnati Metropolitan Integration Horizon:** Can Lewis County cross the federal OMB **25% core-commuting threshold** into the Greater Cincinnati MSA via the AA Highway (KY-9 / KY-57) corridor from the I-275 Wilder beltway through Campbell, Pendleton, Bracken, and Mason counties to **Tollesboro (64.4 miles from I-275)** and **Vanceburg (81.5 miles from I-275)**, governed by the **Marchetti 45–60 minute daily commuting ceiling** and an unbridged Ohio River northern border?
+This repository provides a complete, reproducible, publication-grade computational economics, spatial demography, and public-finance policy study resolving two coupled empirical horizons for **Lewis County, Kentucky (FIPS 21135)** (~13,080 total residents, ~9,100 adults aged 25+, 15.3% bachelor's degree or higher, 12.71 expected years of schooling, $751 median gross rent, 48.3% labor force participation, and 0 Ohio River bridges along 44 miles of northern river frontage):
+
+1. **Stationary Spatial Equilibrium & Skill-Sorting Horizon:** Where does Lewis County's 25+ adult educational composition stabilize under two-sided wage-to-rent sorting and net credential export relative to comparative urban and rural benchmarks? We explicitly contrast **Floor A** (diversified cities 250k–999k: **57.7% BA+**) against **Floor B** (50k–999k sensitivity benchmark: **77.2% BA+**, quantifying **+19.5 pp** of small college-town and inner-suburb denominator distortion), **Floor C** (500k–999k metropolitan CBSAs: **50.2% BA+**), and **Floor D** (90th percentile of non-metropolitan U.S. counties: **30.8% BA+**).
+2. **Cincinnati Metropolitan Commuting-Shed Horizon:** Under what infrastructure or metropolitan-growth regimes can Lewis County cross the federal OMB **25% core-commuting threshold** into the Greater Cincinnati MSA via the AA Highway (KY-9 / KY-57) corridor from the I-275 Wilder beltway through Campbell, Pendleton, Bracken, and Mason counties to **Tollesboro (64.4 miles from I-275)** and **Vanceburg (81.5 miles from I-275)**, governed by the **Marchetti 45–60 minute daily commuting ceiling** and an unbridged Ohio River northern border?
 
 ---
 
@@ -23,40 +23,40 @@ This repository provides a complete, reproducible, publication-grade computation
 
 The study couples three structural feedback loops rather than ad-hoc trend extrapolation:
 
-1. **IPF Microdata Raking & Age-Sex-Education Markov Operator (`src/ipf_raking.py`, `src/demographic_sorting_engine.py`):** Resolves Census PUMS under-100,000 suppression by raking Northeastern Kentucky PUMA (2101100) microdata onto Lewis County's exact 2024 marginals across single-year age (0–90), sex, five educational tiers (`10.0, 12.0, 13.5, 16.0, 18.5` years), and migration status (**converged in 8 iterations, max $L_1 = 8.19 \times 10^{-12} < 10^{-8}$**). Calibrated to Lewis County's 2010–2024 ACS total population drift (`13,870 -> 13,080`, `-0.42%/yr`), yielding a baseline spectral radius **$\rho = 0.9962$** (`0.994 <= rho <= 0.999`) so baseline denominator contraction is faithfully preserved without artificial population inflation.
-2. **Kentucky SEEK & House Bill 44 School-Closure Doom Loop (`src/seek_fiscal_loop.py`):** Encodes KRS 157.360 SEEK statutory mechanics (per-pupil guaranteed base, mandatory $0.30/$100 local assessment effort deduction, Tier 1 equalization up to 17.5% of base at 150% of statewide average assessment, Tier 2 unequalized cap at 30%) coupled to real state SEEK erosion (1.2%/yr) and KRS 132.017 (House Bill 44) 4% recall ballot constraints under aging voter demographics. Links funding deficits to facility consolidation risk and an estimated school-resource out-migration elasticity (`0.42`) among degreed parents with children aged 5–17.
-3. **Dynamical Non-Reachability, 25,000-Draw Bayesian Monte Carlo & Optimal Control (`src/impossibility_and_control.py`):** Computes the forward-invariant stationary attainment ceiling $s_{\text{eq}}$, executes **25,000 regime-switching Bayesian posterior predictive trajectories**, solves the constrained nonlinear optimal-control inverse problem for minimum sustained annual BA+ inflow impulses, and computes an exact 4-player **Shapley value decomposition** across all $2^4 = 16$ coalitions.
+1. **IPF Microdata Raking & Age-Sex-Education Markov Operator (`src/ipf_raking.py`, `src/demographic_sorting_engine.py`):** Resolves Census PUMS under-100,000 suppression by raking Northeastern Kentucky PUMA (2101100) microdata onto Lewis County's exact 2024 marginals across single-year age (0–90), sex, five educational tiers (`10.0, 12.0, 13.5, 16.0, 18.5` years), and migration status (**converged in 8 iterations, max $L_1 = 8.19 \times 10^{-12} < 10^{-8}$**). Calibrated to Lewis County's 2010–2024 ACS total population drift (`13,870 -> 13,080`, `-0.42%/yr`), yielding a baseline spectral radius **$\rho = 0.99621$** (`0.994 <= rho <= 0.999`) so baseline denominator contraction is faithfully preserved without artificial population inflation.
+2. **Kentucky SEEK & House Bill 44 School-Finance Feedback (`src/seek_fiscal_loop.py`):** Encodes KRS 157.360 SEEK statutory mechanics (FY 2026–2027 `$4,636` base guarantee, mandatory `$0.30/$100` local effort deduction, Tier 1 equalization up to 17.5% of base at 150% of statewide average assessment, Tier 2 unequalized cap at 30%), KRS 160.470 / KRS 157.440 / KRS 160.593 local taxing limits, real state SEEK erosion (1.2%/yr), and KRS 132.017 (House Bill 44) 4% recall ballot constraints under aging voter demographics. Links funding deficits to facility consolidation risk, Lewis County High School (LCHS) enrollment viability, and an estimated school-resource out-migration elasticity (`0.42`) among parents with children aged 5–17.
+3. **Stationary Spatial Equilibrium, 25,000-Draw Bayesian Monte Carlo & Policy Control (`src/equilibrium_and_policy_control.py`):** Computes the forward-invariant stationary spatial equilibrium $s_{\text{eq}}$, executes **25,000 regime-switching Bayesian posterior predictive trajectories**, solves the constrained nonlinear optimal-control inverse problem for minimum sustained annual BA+ inflow impulses, and computes an exact 4-player **Shapley value decomposition** across all $2^4 = 16$ coalitions.
 
 ---
 
 ## Key Empirical Findings
 
-### 1. Conditional Non-Reachability of Urban Educational Parity
-Lewis County's calibrated Markov operator ($\rho = 0.9962$) exhibits a forward-invariant stationary attainment ceiling of **$s_{\text{eq}} = 20.0\%$ BA+** (**13.04 expected years of schooling**), strictly below every urban and rural-frontier benchmark:
+### 1. Stationary Spatial Equilibrium & Structural Divergence Under Status-Quo Sorting
+Lewis County's calibrated Markov operator ($\rho = 0.99621$) exhibits a forward-invariant stationary spatial equilibrium of **$s_{\text{eq}} = 20.0\%$ BA+** (**13.04 expected years of schooling**), reflecting applied-skill and non-metro specialization alongside post-22 net credential export:
 
-| Benchmark Floor | 2024 BA+ | 2074 BA+ | 50-Yr Non-Conv. Mass | 100-Yr Non-Conv. Mass | 200-Yr Non-Conv. Mass | Unconditional Expected FPT |
+| Comparative Spatial Benchmark | 2024 BA+ | 2074 BA+ | 50-Yr Non-Conv. Mass | 100-Yr Non-Conv. Mass | 200-Yr Non-Conv. Mass | Unconditional Expected FPT |
 |---|---:|---:|---:|---:|---:|:---:|
 | **Floor A:** Diversified Cities (250k–999k, Top-10) | 57.7% | 64.8% | **100.00%** | **100.00%** | **100.00%** | $\infty$ |
 | **Floor B:** Sensitivity Cities (50k–999k, +19.5 pp enclave bias) | 77.2% | 81.6% | **100.00%** | **100.00%** | **100.00%** | $\infty$ |
 | **Floor C:** Mid-Size Metros (500k–999k CBSA, Top-10) | 50.2% | 56.7% | **100.00%** | **100.00%** | **100.00%** | $\infty$ |
 | **Floor D:** Rural Upper Decile (Non-Metro 90th Pct) | 30.8% | 35.9% | **100.00%** | **99.98%** | **99.89%** | $\infty$ |
 
-### 2. Constrained Optimal-Control Minimum Impulse (Calibrated $\rho = 0.9962$, vs. 1970–2024 U.S. County History)
-| Target Floor (50-Year Horizon) | Target BA+ (2074) | Required Gain | Historical $z$-Score (Non-Metro U.S.) | Min Annual BA+ Inflow (Inflow-Only) | Min Annual BA+ Inflow (With Joint Reform) |
+### 2. Constrained Optimal-Control Minimum Impulse (Calibrated $\rho = 0.99621$, vs. 1970–2024 U.S. County History)
+| Comparative Target (50-Year Horizon) | Target BA+ (2074) | Required Gain | Historical $z$-Score (Non-Metro U.S.) | Min Annual BA+ Inflow (Inflow-Only) | Min Annual BA+ Inflow (With Joint Reform) |
 |---|---:|---:|---:|---:|---:|
-| **Floor A** (Primary Urban) | 64.8% | +49.5 pp | **$+7.19\sigma$** | **640 / yr** (7.0% of adult base/yr) | **419 / yr** |
+| **Floor A** (Diversified Urban) | 64.8% | +49.5 pp | **$+7.19\sigma$** | **640 / yr** (7.0% of adult base/yr) | **419 / yr** |
 | **Floor C** (Mid-Size Metro) | 56.7% | +41.4 pp | **$+5.58\sigma$** | **403 / yr** (4.4% of adult base/yr) | **257 / yr** |
 | **Floor D** (Rural 90th Pct) | 35.9% | +20.6 pp | **$+1.49\sigma$** | **124 / yr** (1.4% of adult base/yr) | **62 / yr** |
 
 ### 3. Dual Finding: Kentucky SEEK & House Bill 44 Reform vs. Roy-Borjas Sorting
-> **Key Structural Policy Finding:** In the exact 4-channel Shapley decomposition (50-year total lift = `+61.97 pp`, additivity residual = `1.11e-16`), Kentucky SEEK and House Bill 44 reform accounts for **2.1% (`+1.31 pp`)** of the adult BA+ parity gap relative to two-sided Roy-Borjas wage-to-rent sorting (**66.3%, `+41.07 pp`**). **Yet in the endogenous school-finance module (`src/seek_fiscal_loop.py`), enacting CPI-indexed SEEK funding with a rural equalization floor completely eliminates the projected 2074 school funding deficit (57.2% $\rightarrow$ 0.0%) and cuts facility consolidation hazard from 1.00 to 0.10.** School-finance reform is therefore indispensable for preventing recurring rural school closures and preserving local family stability, even though breaking the adult BA+ ceiling also requires addressing regional wage premiums and spatial connectivity.
+> **Key Structural Policy Finding:** In the exact 4-channel Shapley decomposition (50-year total lift = `+61.97 pp`, additivity residual = `1.11e-16`), Kentucky SEEK and House Bill 44 reform accounts for **2.1% (`+1.31 pp`)** of the adult BA+ benchmark gap relative to two-sided Roy-Borjas wage-to-rent sorting (**66.3%, `+41.07 pp`**). **Yet in the endogenous school-finance module (`src/seek_fiscal_loop.py`), enacting CPI-indexed SEEK funding with a rural equalization floor completely eliminates the projected 2074 school funding deficit (57.2% $\rightarrow$ 0.0%) and cuts facility consolidation hazard from 1.00 to 0.10.** School-finance reform is therefore indispensable for preventing recurring rural school closures and preserving local family stability, even though adult credential composition is governed primarily by regional labor-market sorting.
 
 - **Two-Sided Roy-Borjas Wage-to-Rent Sorting:** **+41.07 pp (66.3%)**
 - **AA Highway Distance & Unbridged Ohio River Barrier:** **+15.47 pp (25.0%)**
 - **Native Youth Educational Completion (Ages 14–22):** **+4.12 pp (6.7%)**
-- **Kentucky SEEK & HB 44 Fiscal Trap:** **+1.31 pp (2.1%)** *(eliminates 57.2% funding deficit; reduces consolidation hazard 1.00 $\rightarrow$ 0.10)*
+- **Kentucky SEEK & HB 44 Fiscal Feedback:** **+1.31 pp (2.1%)** *(eliminates 57.2% funding deficit; reduces consolidation hazard 1.00 $\rightarrow$ 0.10)*
 
-### 4. AA Highway Commuting-Shed Integration Horizon ($R^2 = 0.9528$)
+### 4. AA Highway Commuting-Shed Propagation Horizon ($R^2 = 0.9528$)
 | Spatial Regime | Tollesboro (64.4 mi from I-275) OMB 25% Year | Vanceburg (81.5 mi from I-275) OMB 25% Year |
 |---|:---:|:---:|
 | **Baseline Cincinnati Expansion** (2.35 mi/decade) | **2162 (+138 yrs)** | **> 2224 (Not reached)** |
@@ -78,10 +78,8 @@ Across all 3,143 U.S. counties, **694 rural counties** lay 60–90 miles from a 
 | 5. Regional Industrial Anchor Placement (Mid-Scale) | 26.0% | +10.68 pp | 13.34 yrs | 56.7% | No | No |
 | **6. Combined Feasible Policy Package (Levers 1–5)** | **40.6%** | **+25.29 pp** | **14.01 yrs** | **0.0%** | **Yes** | **No** |
 
----
-
 ### 7. Statutory Local Tax Limits & Single High School (LCHS) Viability (Cases A–F)
-Grounded in FY 2026–2027 Kentucky statutes ($4,636 SEEK base; Lewis County $7,294/pupil state SEEK [75.4%], $2,383/pupil local [24.6%], $9,677/pupil total on 51.2¢ real estate rate; 1,942 district students; 568 Lewis County High School [LCHS] grades 9–12 students vs. 350-student comprehensive viability floor), six explicit fiscal cases prove why **incremental local tax tweaks are mathematically blocked** and why **major state SEEK reform paired with regional workforce and connectivity investments** is required to prevent permanent agrarian stagnation and preserve Lewis County's sole remaining high school:
+Grounded in FY 2026–2027 Kentucky statutes ($4,636 SEEK base; Lewis County $7,294/pupil state SEEK [75.4%], $2,383/pupil local [24.6%], $9,677/pupil total on 51.2¢ real estate rate; 1,942 district students; 568 Lewis County High School [LCHS] grades 9–12 students vs. 350-student comprehensive viability floor), six explicit fiscal cases demonstrate why **incremental local tax tweaks are mathematically blocked** and why **major state SEEK reform paired with technical/associate career pathways and regional connectivity** is required to stabilize rural school finance and preserve Lewis County's sole remaining high school:
 
 | Fiscal Case | Statutory Anchor | Key Quantitative Finding (2024–2074) |
 |---|---|---|
@@ -100,9 +98,9 @@ Rather than issuing uncalibrated multi-decade confidence claims, this study part
 
 | Epistemic Tier | Horizon & Scope | Empirical Accuracy & Uncertainty Partition |
 |---|---|---|
-| **Tier 1: Exact Mathematical & Accounting Identities** | Base-year raking & dynamical operator | IPF raking $\max L_1 = 8.19 \times 10^{-12} < 10^{-8}$; calibrated spectral radius $\rho = 0.99621$; stationary attainment ceiling $s_{\text{eq}} = 20.0\%$; exact 4-channel Shapley additivity residual $= 1.11 \times 10^{-16}$. |
+| **Tier 1: Exact Mathematical & Accounting Identities** | Base-year raking & dynamical operator | IPF raking $\max L_1 = 8.19 \times 10^{-12} < 10^{-8}$; calibrated spectral radius $\rho = 0.99621$; stationary spatial equilibrium $s_{\text{eq}} = 20.0\%$; exact 4-channel Shapley additivity residual $= 1.11 \times 10^{-16}$. |
 | **Tier 2: Cohort-Momentum Projections** | 10–25 years (strict out-of-sample hindcast, $N = 1,993$ non-metro counties) | **14-yr holdout (1990–2010 $\rightarrow$ 2024):** MAE = **1.84 pp**, RMSE = **2.14 pp**, bias = `+1.71 pp`, empirical 50/90/95% coverage = **23.8% / 64.8% / 77.7%** (Lewis County error = **`+0.03 pp`**, inside 50%/90%/95% intervals).<br>**24-yr holdout (1980–2000 $\rightarrow$ 2024):** MAE = **2.09 pp**, RMSE = **2.50 pp**, bias = `+1.56 pp`, empirical 50/90/95% coverage = **35.1% / 79.9% / 88.5%** (Lewis County error = **`+0.40 pp`**, inside 50%/90%/95% intervals). |
-| **Tier 3: Conditional Dynamical Stress Tests** | 50–200 years (distance from urban parity under stationary sorting) | Reported strictly as **Bayesian posterior predictive credible envelopes (p05, p25, p50, p75, p95)** and **conditional non-convergence probability mass**—never frequentist confidence intervals. Two-layer variance partitioning confirms **Layer 1 survey sampling error** (ACS 5-yr 90% MOE $\pm 1.60$ pp; IRS SOI flow CV 8.5%) drives **100.0%** of variance at $t=0$ (`[13.71%, 16.94%]`) and **16.2%** at $t=10$, while **Layer 2 structural/stochastic transition uncertainty** dominates at $t=50$ (**96.6%**) and $t=100$ (**97.9%**). |
+| **Tier 3: Conditional Dynamical Stress Tests** | 50–200 years (distance from comparative benchmarks under stationary sorting) | Reported strictly as **Bayesian posterior predictive credible envelopes (p05, p25, p50, p75, p95)** and **conditional non-convergence probability mass**—never frequentist confidence intervals. Two-layer variance partitioning confirms **Layer 1 survey sampling error** (ACS 5-yr 90% MOE $\pm 1.60$ pp; IRS SOI flow CV 8.5%) drives **100.0%** of variance at $t=0$ (`[13.71%, 16.94%]`) and **16.2%** at $t=10$, while **Layer 2 structural/stochastic transition uncertainty** dominates at $t=50$ (**96.6%**) and $t=100$ (**97.9%**). |
 
 ---
 
@@ -117,15 +115,15 @@ All federal and state sources are audited by `src/data_ingest.py` (`python -m sr
 | **Commuting Shed** | Census LEHD LODES8 Origin-Destination (`ky_od_main_JT00_2021.csv.gz`) | AA Highway corridor counties (`39061` through `21135`) | Live archive verified **HTTP 200 reachable**. Offline Parquet + GeoJSON (`aa_highway_corridor.geojson`) anchor Marchetti gravity calibration ($R^2 = 0.9528$). |
 | **Real Wages & RPP** | BEA Regional Price Parities (`MARPP` / `SARPP`) & `CAINC4` | Cincinnati (`17140`), Lexington (`30460`), Huntington-Ashland (`26580`), Columbus (`18140`), Lewis (`21135`) | Deterministic RPP-adjusted BA vs. non-BA wage and rent arbitrage table cached in `bea_rpp_wages.parquet`. |
 | **Mortality Life Tables** | CDC WONDER / NCHS Rural Appalachian Kentucky Mortality | State `21` rural Appalachian strata (ages 0–90, male/female) | Offline Gompertz-Makeham parametric prior calibrated to rural Appalachian KY life expectancy (Male $e_0 \approx 70.8$, Female $e_0 \approx 76.4$). |
-| **Public School Finance** | Kentucky Department of Education (KDE) SEEK Final Calculation Reports (FY2010–FY2025) | Lewis County Public Schools (`KRS 157.360`, `HB 44 KRS 132.017`) | Exact statutory parameters ($4,326 base, $0.30/$100 effort, 17.5% Tier 1 @ 150% state avg, 30% Tier 2 cap, 4% recall threshold) in `config/study_parameters.yaml`. |
+| **Public School Finance** | Kentucky Department of Education (KDE) SEEK Final Calculation Reports (FY2010–FY2027) | Lewis County Public Schools (`KRS 157.360`, `HB 44 KRS 132.017`, `KRS 160.470 / 157.440 / 160.593`) | Exact statutory parameters ($4,636 FY26–27 base, $7,294 state / $2,383 local split, 51.2¢ real estate rate, 3% utility & 0.5% occupational caps) in `config/study_parameters.yaml`. |
 
 ---
 
 ## Publication Figures
 
-| Multi-Floor Non-Reachability (25,000 Draws) | Kentucky SEEK & HB 44 Fiscal Doom Loop |
+| Stationary Spatial Equilibrium (25,000 Draws) | Kentucky SEEK & HB 44 Fiscal Feedback |
 |:---:|:---:|
-| ![Figure 1](figures/fig1_multi_floor_nonreachability.png) | ![Figure 2](figures/fig2_seek_fiscal_doom_loop.png) |
+| ![Figure 1](figures/fig1_spatial_equilibrium_trajectories.png) | ![Figure 2](figures/fig2_seek_fiscal_doom_loop.png) |
 
 | AA Highway Spatial Gravity & Wavefront | Shapley Attribution & Optimal Control |
 |:---:|:---:|
@@ -141,12 +139,47 @@ All federal and state sources are audited by `src/data_ingest.py` (`python -m sr
 
 ---
 
+## Repository Structure
+
+```text
+lewis-county-spatial-sorting-school-finance/
+├── config/study_parameters.yaml        # All FIPS codes, AA Hwy mileposts, SEEK statutes, MC priors
+├── data/processed/                     # Deterministic offline Parquet extracts, DuckDB, GeoJSON, hindcast outputs
+├── figures/                            # 8 publication-grade, colorblind-safe 300-DPI PNG figures
+├── outputs/                            # Verified CSV trajectories and JSON analytical summaries
+├── paper/
+│   ├── manuscript.tex                  # Publication-ready LaTeX manuscript
+│   ├── manuscript.pdf                  # Compiled PDF with embedded tables & 300-DPI figures
+│   └── policy_brief.md                 # Executive policy brief for Kentucky & regional planners
+├── src/
+│   ├── data_ingest.py                  # ACS, IRS SOI, LODES, BEA RPP, CDC WONDER, KDE SEEK + DuckDB
+│   ├── ipf_raking.py                   # IPF raking solver (L1 < 1e-8) for PUMA 2101100 -> Lewis County
+│   ├── frontier_benchmarks.py          # Dynamic bounded-logistic multi-floor engine (Floors A-D)
+│   ├── demographic_sorting_engine.py   # 91x2x5 Markov operator + Roy-Borjas discrete-choice sorting
+│   ├── seek_fiscal_loop.py             # KRS 157.360 SEEK formula, Cases A-F & LCHS 350-student viability
+│   ├── commuting_shed_spatial.py       # GeoPandas AA Highway gravity & Marchetti wavefront model
+│   ├── historical_outer_ring_audit.py  # 3,143-county 1970-2024 comparative breakout scanner
+│   ├── historical_hindcast.py          # Strict out-of-sample 14-yr & 24-yr hindcast validation
+│   ├── equilibrium_and_policy_control.py # 25,000-draw Bayesian MC, 2-layer UQ, optimal control, Shapley
+│   ├── generate_figures.py             # 8 colorblind-safe Okabe-Ito 300-DPI publication figures
+│   └── build_manuscript.py             # LaTeX + Tectonic/ReportLab PDF + Policy Brief compiler
+├── tests/test_invariants.py            # 11 mathematical, statutory & statistical invariant unit tests
+├── Makefile                            # One-command pipeline targets
+├── pyproject.toml & requirements.txt   # Python 3.12 dependency specification
+├── CITATION.cff & LICENSE              # Citation metadata and MIT License
+└── README.md
+```
+
+---
+
 ## Reproduction Instructions
 
 Designed for reproducible execution on a **Lenovo Legion 5i Pro** (Intel i7-12700HX, 32 GB DDR5, NVIDIA RTX 3070 Ti, Windows 11 / Linux) using Python 3.12:
 
 ```powershell
-# 1. Create and activate virtual environment
+# 1. Clone and activate virtual environment
+git clone https://github.com/thewindsofmind/lewis-county-spatial-sorting-school-finance.git
+cd lewis-county-spatial-sorting-school-finance
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -157,10 +190,10 @@ python -m src.data_ingest --live
 
 # 3. Run the full deterministic simulation, figure generation, manuscript build, and test suite
 make all
-pytest tests/test_invariants.py
+python -m pytest tests/test_invariants.py
 ```
 
-Optional PyTorch CUDA acceleration (`pip install torch`) is automatically detected by `src/impossibility_and_control.py` when available.
+Optional PyTorch CUDA acceleration (`pip install torch`) is automatically detected by `src/equilibrium_and_policy_control.py` when available.
 
 ---
 

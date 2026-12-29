@@ -1,4 +1,4 @@
-"""Lewis County Urban Parity & Non-Reachability Computational Study."""
+"""Lewis County Spatial Skill Sorting & School-Finance Equilibrium Computational Study."""
 
 from pathlib import Path
 import yaml

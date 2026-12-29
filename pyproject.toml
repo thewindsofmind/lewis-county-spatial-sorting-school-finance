@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lewis-county-urban-parity-nonreachability"
+name = "lewis-county-spatial-sorting-school-finance"
 version = "1.0.0"
-description = "Conditional Non-Reachability of Urban Educational Parity and Metropolitan Commuting Integration in Outer-Ring Rural Counties: A Coupled Demographic, School-Finance, and Spatial-Sorting Simulation of Lewis County, Kentucky"
+description = "Spatial Skill Sorting, School-Finance Equilibrium, and Commuting-Shed Dynamics in Outer-Ring Rural Counties: A Policy Simulation of Lewis County, Kentucky"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"

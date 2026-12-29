@@ -1,7 +1,7 @@
 study:
-  repo_name: "lewis-county-urban-parity-nonreachability"
-  title: "Conditional Non-Reachability of Urban Educational Parity and Metropolitan Commuting Integration in Outer-Ring Rural Counties: A Coupled Demographic, School-Finance, and Spatial-Sorting Simulation of Lewis County, Kentucky"
-  subtitle: "Benchmarking Age-Structured Cohort Turnover, Kentucky SEEK School-Closure Feedback Loops, Two-Sided Wage-to-Rent Sorting, and AA Highway Commuting-Shed Propagation Against Top-Ten U.S. Cities Under One Million Residents"
+  repo_name: "lewis-county-spatial-sorting-school-finance"
+  title: "Spatial Skill Sorting, School-Finance Equilibrium, and Commuting-Shed Dynamics in Outer-Ring Rural Counties: A Policy Simulation of Lewis County, Kentucky"
+  subtitle: "Modeling Age-Structured Cohort Turnover, Kentucky SEEK and House Bill 44 Fiscal Constraints, Two-Sided Wage-to-Rent Sorting, and AA Highway Commuting Propagation"
   base_year: 2024
   random_seed: 20261229
   monte_carlo_draws: 25000

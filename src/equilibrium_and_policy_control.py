@@ -1,21 +1,22 @@
-"""Analytical and numerical dynamical-systems impossibility, optimal-control, and Shapley solver.
+"""Analytical and numerical spatial-equilibrium, policy-control, and Shapley decomposition solver.
 
-Computes four core peer-review deliverables:
-  1. Forward-invariant stationary attainment ceiling s_eq and spectral radius of Lewis County's
-     coupled age-sex-education Markov operator.
+Computes five core peer-review deliverables:
+  1. Forward-invariant stationary spatial equilibrium ceiling s_eq and spectral radius of
+     Lewis County's coupled age-sex-education Markov operator.
   2. 25,000 Bayesian posterior predictive Monte Carlo trajectories (with optional PyTorch CUDA
-     acceleration and explicit regime-switching shocks) computing exact non-convergence
+     acceleration and explicit regime-switching shocks) computing conditional non-convergence
      probability mass P(tau > H) and first-passage time distributions at H = 50, 100, and 200
-     years across Benchmark Floors A, B, C, and D.
+     years across Benchmark Floors A, B, C, and D, with explicit Layer 1 (survey sampling) vs.
+     Layer 2 (structural transition) variance decomposition.
   3. Constrained nonlinear optimal-control inverse solver computing the minimum sustained
      annual BA+ net inflow impulse (and joint retention-plus-inflow bifurcation surface)
-     required to reach parity within 30, 50, and 75 years, expressed in exact standard
-     deviations (z-scores) against 1970-2024 nationwide county transformations.
+     required to reach comparative spatial benchmarks within 30, 50, and 75 years, expressed
+     in standard deviations (z-scores) against 1970-2024 nationwide county transformations.
   4. Exact 4-factor Shapley value decomposition (all 2^4 = 16 coalitions) partitioning
-     Lewis County's educational attainment gap into:
+     Lewis County's structural divergence under status-quo sorting into:
        - Two-sided Roy-Borjas real wage-to-rent sorting
        - Local native youth completion (ages 14-22)
-       - Kentucky SEEK & HB 44 fiscal school-closure trap
+       - Kentucky SEEK & HB 44 fiscal feedback
        - Spatial commuting distance & unbridged Ohio River barrier
   5. Structured Public-Policy Comparison Matrix across five policy levers + combined package.
 """
@@ -471,8 +472,8 @@ def compute_uncertainty_decomposition(
     }
 
 
-def run_impossibility_and_control() -> dict:
-    """Execute full dynamical non-reachability, Monte Carlo, optimal control, and Shapley suite."""
+def run_equilibrium_and_policy_control() -> dict:
+    """Execute full stationary spatial equilibrium, Monte Carlo, optimal control, and Shapley suite."""
     ensure_dirs()
     cfg = load_config()
     bench_path = DATA_PROCESSED_DIR / "frontier_benchmarks.parquet"
@@ -516,11 +517,11 @@ def run_impossibility_and_control() -> dict:
         "shapley_decomposition": shapley_res,
         "policy_matrix": policy_df.to_dict(orient="records"),
     }
-    with open(OUTPUTS_DIR / "impossibility_and_control_summary.json", "w", encoding="utf-8") as fh:
+    with open(OUTPUTS_DIR / "equilibrium_and_policy_control_summary.json", "w", encoding="utf-8") as fh:
         json.dump(master, fh, indent=2)
 
     logger.info(
-        "Impossibility & Control complete | s_eq=%.1f%% | P(non-conv Floor A, 200yr)=%.4f | Min BA+ inflow (Floor A, 50yr)=%.0f/yr | Shapley residual=%.2e",
+        "Equilibrium & Control complete | s_eq=%.1f%% | P(non-conv Floor A, 200yr)=%.4f | Min BA+ inflow (Floor A, 50yr)=%.0f/yr | Shapley residual=%.2e",
         eq["s_eq_numerical_t300"] * 100,
         mc_summary["floors"]["floor_a"]["non_convergence_prob_h200"],
         control_res["floor_a"]["horizon_50yr"]["min_annual_ba_inflow_only"],
@@ -530,4 +531,4 @@ def run_impossibility_and_control() -> dict:
 
 
 if __name__ == "__main__":
-    run_impossibility_and_control()
+    run_equilibrium_and_policy_control()

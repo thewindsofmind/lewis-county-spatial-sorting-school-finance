@@ -49,11 +49,11 @@ plt.rcParams.update(
 )
 
 
-def fig1_multi_floor_nonreachability(cfg: dict) -> Path:
-    """Figure 1: 25,000-draw Monte Carlo fan chart vs. Dynamic Benchmark Floors A-D."""
+def fig1_spatial_equilibrium_trajectories(cfg: dict) -> Path:
+    """Figure 1: 25,000-draw Monte Carlo credible envelopes vs. Comparative Spatial Benchmarks A-D."""
     mc_df = pd.read_csv(OUTPUTS_DIR / "monte_carlo_fan_quantiles.csv")
     bench_df = pd.read_parquet(DATA_PROCESSED_DIR / "frontier_benchmarks.parquet")
-    with open(OUTPUTS_DIR / "impossibility_and_control_summary.json", "r", encoding="utf-8") as fh:
+    with open(OUTPUTS_DIR / "equilibrium_and_policy_control_summary.json", "r", encoding="utf-8") as fh:
         master = json.load(fh)
 
     mc_100 = mc_df[mc_df["horizon_year"] <= 100]
@@ -98,14 +98,14 @@ def fig1_multi_floor_nonreachability(cfg: dict) -> Path:
         bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor=OKABE["gray"], alpha=0.9),
     )
 
-    ax.set_title("Figure 1. Conditional Non-Reachability of Urban Educational Parity (Lewis County, KY, 2024–2124)")
+    ax.set_title("Figure 1. Stationary Spatial Equilibrium Trajectories vs. Comparative Benchmarks (Lewis County, KY)")
     ax.set_xlabel("Projection Year")
     ax.set_ylabel("Adults Aged 25+ with Bachelor's Degree or Higher (%)")
     ax.set_xlim(2024, 2124)
     ax.set_ylim(0, 88)
     ax.legend(loc="center right", fontsize=8.0, frameon=True, facecolor="white", framealpha=0.92)
 
-    out = FIGURES_DIR / "fig1_multi_floor_nonreachability.png"
+    out = FIGURES_DIR / "fig1_spatial_equilibrium_trajectories.png"
     fig.savefig(out)
     plt.close(fig)
     return out
@@ -209,7 +209,7 @@ def fig3_aa_highway_commuting_shed(cfg: dict) -> Path:
 
 def fig4_shapley_and_optimal_control(cfg: dict) -> Path:
     """Figure 4: Exact 4-player Shapley decomposition and optimal-control minimum BA+ impulse."""
-    with open(OUTPUTS_DIR / "impossibility_and_control_summary.json", "r", encoding="utf-8") as fh:
+    with open(OUTPUTS_DIR / "equilibrium_and_policy_control_summary.json", "r", encoding="utf-8") as fh:
         master = json.load(fh)
 
     shap = master["shapley_decomposition"]
@@ -564,7 +564,7 @@ def generate_all_figures() -> list[Path]:
     ensure_dirs()
     cfg = load_config()
     outputs = [
-        fig1_multi_floor_nonreachability(cfg),
+        fig1_spatial_equilibrium_trajectories(cfg),
         fig2_seek_fiscal_doom_loop(cfg),
         fig3_aa_highway_commuting_shed(cfg),
         fig4_shapley_and_optimal_control(cfg),

@@ -286,7 +286,7 @@ def run_six_case_fiscal_audit(cfg: dict | None = None) -> tuple[pd.DataFrame, pd
       - Case C: Statutory Tier 2 voter-approval wall (KRS 157.440), HB 44 recall elections & >2.0% tax-rate drag
       - Case D: Permissive tax ceiling audit (KRS 160.593 / 160.613 / 160.607 / 160.605)
       - Case E: State SEEK overhaul counterfactual (zero local tax hikes; exact base & rural equalization lift)
-      - Case F: Single High School (LCHS) viability & agrarian lock-in trajectory (350-student floor)
+      - Case F: Single High School (LCHS) viability & applied-skill specialization trajectory (350-student floor)
     """
     ensure_dirs()
     cfg = cfg or load_config()
@@ -399,7 +399,7 @@ def run_six_case_fiscal_audit(cfg: dict | None = None) -> tuple[pd.DataFrame, pd
             }
         )
 
-    # Case F: Single High School (LCHS) Viability & Agrarian Lock-In Trajectory (with 5,000-draw breach prob)
+    # Case F: Single High School (LCHS) Viability & Applied-Skill Specialization Trajectory (5,000-draw breach prob)
     rng = np.random.default_rng(int(cfg["study"]["random_seed"]) + 160470)
     n_mc = 5000
     # Status quo annual enrollment drift: demographic contraction (-0.71%/yr from rho=0.99621)

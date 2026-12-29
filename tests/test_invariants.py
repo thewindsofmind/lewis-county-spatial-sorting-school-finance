@@ -1,4 +1,4 @@
-"""Comprehensive pytest invariants suite for lewis-county-urban-parity-nonreachability.
+"""Comprehensive pytest invariants suite for lewis-county-spatial-sorting-school-finance.
 
 Verifies:
   1. Conservation of population mass across age cohorts (residual < 1e-8)
@@ -26,7 +26,7 @@ from src.demographic_sorting_engine import (
 )
 from src.frontier_benchmarks import build_benchmark_trajectories
 from src.historical_hindcast import run_historical_hindcast
-from src.impossibility_and_control import (
+from src.equilibrium_and_policy_control import (
     compute_exact_shapley_decomposition,
     compute_uncertainty_decomposition,
     run_bayesian_monte_carlo,
@@ -139,7 +139,7 @@ def test_monte_carlo_deterministic_reproducibility(cfg):
     df2, sum2 = run_bayesian_monte_carlo(cfg, bench_df, n_draws=1000, max_horizon=100)
     pd.testing.assert_frame_equal(df1, df2)
     assert sum1 == sum2
-    # Conditional non-reachability: 100-yr non-convergence mass for Floor A must be near 1.0
+    # Stationary spatial equilibrium: 100-yr non-convergence mass for Floor A must be near 1.0
     assert sum1["floors"]["floor_a"]["non_convergence_prob_h100"] > 0.99
 
 

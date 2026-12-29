@@ -1,0 +1,65 @@
+{
+  "target_fips": "21135",
+  "target_name": "Lewis County, Kentucky",
+  "puma_code": "2101100",
+  "corridor_fips": [
+    "39061",
+    "21037",
+    "21191",
+    "21023",
+    "21161",
+    "21135",
+    "21135"
+  ],
+  "reference_cbsas": {
+    "cincinnati": "17140",
+    "lexington": "30460",
+    "huntington_ashland": "26580",
+    "columbus": "18140"
+  },
+  "federal_sources": {
+    "census_acs_5yr": {
+      "tables": [
+        "B01003",
+        "B15003",
+        "S1501",
+        "B25064",
+        "B19013"
+      ],
+      "live_verified": false,
+      "endpoint_reachable": true,
+      "status": "endpoint_reachable_requires_CENSUS_API_KEY",
+      "live_snapshot": null
+    },
+    "irs_soi_migration": {
+      "dataset": "IRS Statistics of Income County-to-County Migration (2011-2022)",
+      "endpoint_audit": {
+        "url": "https://www.irs.gov/pub/irs-soi/countyinflow2122.csv",
+        "status_code": 200,
+        "reachable": true
+      }
+    },
+    "census_lodes": {
+      "dataset": "Census LEHD LODES8 Origin-Destination (ky_od_main_JT00)",
+      "endpoint_audit": {
+        "url": "https://lehd.ces.census.gov/data/lodes/LODES8/ky/od/ky_od_main_JT00_2021.csv.gz",
+        "status_code": 200,
+        "reachable": true
+      }
+    },
+    "bea_rpp": {
+      "dataset": "BEA Regional Price Parities (MARPP / SARPP) & CAINC4"
+    },
+    "cdc_wonder": {
+      "dataset": "CDC WONDER Underlying Cause of Death / NCHS Rural KY Life Tables"
+    },
+    "kde_seek": {
+      "dataset": "Kentucky Department of Education SEEK Final Calculation Reports (FY2010-FY2025, KRS 157.360)"
+    }
+  },
+  "offline_parametric_priors": {
+    "mortality_model": "Gompertz-Makeham rural Appalachian KY life table (Male e0 ~ 70.8, Female e0 ~ 76.4)",
+    "acs_panel_interpolation": "Anchored to 2010-2024 ACS 5-year endpoints (pop 13,870 -> 13,080; BA+ 11.8% -> 15.3%)",
+    "puma_seed": "Northeastern Kentucky PUMA 2101100 synthetic joint seed raked to exact Lewis County marginals (L1 < 1e-8)"
+  }
+}

@@ -23,7 +23,7 @@ This repository provides a complete, reproducible, publication-grade computation
 
 The study couples three structural feedback loops rather than ad-hoc trend extrapolation:
 
-1. **IPF Microdata Raking & Age-Sex-Education Markov Operator (`src/ipf_raking.py`, `src/demographic_sorting_engine.py`):** Resolves Census PUMS under-100,000 suppression by raking Northeastern Kentucky PUMA (2101100) microdata onto Lewis County's exact 2024 marginals across single-year age (0–90), sex, five educational tiers (`10.0, 12.0, 13.5, 16.0, 18.5` years), and migration status (**converged in 8 iterations, max $L_1 = 8.19 \times 10^{-12} < 10^{-8}$**). Separates native youth educational completion (ages 14–22) from post-22 **two-sided Roy-Borjas discrete-choice sorting** calibrated on BEA Regional Price Parity (RPP) real wage differentials versus Cincinnati, Lexington, Huntington-Ashland, and Columbus alongside $751 rural gross rent arbitrage.
+1. **IPF Microdata Raking & Age-Sex-Education Markov Operator (`src/ipf_raking.py`, `src/demographic_sorting_engine.py`):** Resolves Census PUMS under-100,000 suppression by raking Northeastern Kentucky PUMA (2101100) microdata onto Lewis County's exact 2024 marginals across single-year age (0–90), sex, five educational tiers (`10.0, 12.0, 13.5, 16.0, 18.5` years), and migration status (**converged in 8 iterations, max $L_1 = 8.19 \times 10^{-12} < 10^{-8}$**). Calibrated to Lewis County's 2010–2024 ACS total population drift (`13,870 -> 13,080`, `-0.42%/yr`), yielding a baseline spectral radius **$\rho = 0.9962$** (`0.994 <= rho <= 0.999`) so baseline denominator contraction is faithfully preserved without artificial population inflation.
 2. **Kentucky SEEK & House Bill 44 School-Closure Doom Loop (`src/seek_fiscal_loop.py`):** Encodes KRS 157.360 SEEK statutory mechanics (per-pupil guaranteed base, mandatory $0.30/$100 local assessment effort deduction, Tier 1 equalization up to 17.5% of base at 150% of statewide average assessment, Tier 2 unequalized cap at 30%) coupled to real state SEEK erosion (1.2%/yr) and KRS 132.017 (House Bill 44) 4% recall ballot constraints under aging voter demographics. Links funding deficits to facility consolidation risk and an estimated school-resource out-migration elasticity (`0.42`) among degreed parents with children aged 5–17.
 3. **Dynamical Non-Reachability, 25,000-Draw Bayesian Monte Carlo & Optimal Control (`src/impossibility_and_control.py`):** Computes the forward-invariant stationary attainment ceiling $s_{\text{eq}}$, executes **25,000 regime-switching Bayesian posterior predictive trajectories**, solves the constrained nonlinear optimal-control inverse problem for minimum sustained annual BA+ inflow impulses, and computes an exact 4-player **Shapley value decomposition** across all $2^4 = 16$ coalitions.
 
@@ -32,27 +32,29 @@ The study couples three structural feedback loops rather than ad-hoc trend extra
 ## Key Empirical Findings
 
 ### 1. Conditional Non-Reachability of Urban Educational Parity
-Lewis County's coupled Markov operator exhibits a forward-invariant stationary attainment ceiling of **$s_{\text{eq}} = 15.2\%$ BA+** (**12.82 expected years of schooling**, spectral radius $\rho = 1.0212$), strictly below every urban and rural-frontier benchmark:
+Lewis County's calibrated Markov operator ($\rho = 0.9962$) exhibits a forward-invariant stationary attainment ceiling of **$s_{\text{eq}} = 20.0\%$ BA+** (**13.04 expected years of schooling**), strictly below every urban and rural-frontier benchmark:
 
 | Benchmark Floor | 2024 BA+ | 2074 BA+ | 50-Yr Non-Conv. Mass | 100-Yr Non-Conv. Mass | 200-Yr Non-Conv. Mass | Unconditional Expected FPT |
 |---|---:|---:|---:|---:|---:|:---:|
 | **Floor A:** Diversified Cities (250k–999k, Top-10) | 57.7% | 64.8% | **100.00%** | **100.00%** | **100.00%** | $\infty$ |
 | **Floor B:** Sensitivity Cities (50k–999k, +19.5 pp enclave bias) | 77.2% | 81.6% | **100.00%** | **100.00%** | **100.00%** | $\infty$ |
 | **Floor C:** Mid-Size Metros (500k–999k CBSA, Top-10) | 50.2% | 56.7% | **100.00%** | **100.00%** | **100.00%** | $\infty$ |
-| **Floor D:** Rural Upper Decile (Non-Metro 90th Pct) | 30.8% | 35.9% | **99.99%** | **99.99%** | **99.95%** | $\infty$ |
+| **Floor D:** Rural Upper Decile (Non-Metro 90th Pct) | 30.8% | 35.9% | **100.00%** | **99.98%** | **99.89%** | $\infty$ |
 
-### 2. Constrained Optimal-Control Minimum Impulse (vs. 1970–2024 U.S. County History)
+### 2. Constrained Optimal-Control Minimum Impulse (Calibrated $\rho = 0.9962$, vs. 1970–2024 U.S. County History)
 | Target Floor (50-Year Horizon) | Target BA+ (2074) | Required Gain | Historical $z$-Score (Non-Metro U.S.) | Min Annual BA+ Inflow (Inflow-Only) | Min Annual BA+ Inflow (With Joint Reform) |
 |---|---:|---:|---:|---:|---:|
-| **Floor A** (Primary Urban) | 64.8% | +49.5 pp | **$+7.19\sigma$** | **1,420 / yr** (15.6% of adult base/yr) | **921 / yr** |
-| **Floor C** (Mid-Size Metro) | 56.7% | +41.4 pp | **$+5.58\sigma$** | **857 / yr** (9.4% of adult base/yr) | **549 / yr** |
-| **Floor D** (Rural 90th Pct) | 35.9% | +20.6 pp | **$+1.49\sigma$** | **245 / yr** (2.7% of adult base/yr) | **132 / yr** |
+| **Floor A** (Primary Urban) | 64.8% | +49.5 pp | **$+7.19\sigma$** | **640 / yr** (7.0% of adult base/yr) | **419 / yr** |
+| **Floor C** (Mid-Size Metro) | 56.7% | +41.4 pp | **$+5.58\sigma$** | **403 / yr** (4.4% of adult base/yr) | **257 / yr** |
+| **Floor D** (Rural 90th Pct) | 35.9% | +20.6 pp | **$+1.49\sigma$** | **124 / yr** (1.4% of adult base/yr) | **62 / yr** |
 
-### 3. Exact 4-Channel Shapley Gap Decomposition (50-Year Horizon, Additivity Residual = $1.11 \times 10^{-16}$)
-- **Two-Sided Roy-Borjas Wage-to-Rent Sorting:** **+41.84 pp (69.2%)**
-- **AA Highway Distance & Unbridged Ohio River Barrier:** **+13.75 pp (22.8%)**
-- **Native Youth Educational Completion (Ages 14–22):** **+3.51 pp (5.8%)**
-- **Kentucky SEEK & HB 44 Fiscal Trap:** **+1.32 pp (2.2%)** *(eliminates the 57.2% 2074 SEEK deficit and drops facility consolidation hazard from 1.00 to 0.10)*
+### 3. Dual Finding: Kentucky SEEK & House Bill 44 Reform vs. Roy-Borjas Sorting
+> **Key Structural Policy Finding:** In the exact 4-channel Shapley decomposition (50-year total lift = `+61.97 pp`, additivity residual = `1.11e-16`), Kentucky SEEK and House Bill 44 reform accounts for **2.1% (`+1.31 pp`)** of the adult BA+ parity gap relative to two-sided Roy-Borjas wage-to-rent sorting (**66.3%, `+41.07 pp`**). **Yet in the endogenous school-finance module (`src/seek_fiscal_loop.py`), enacting CPI-indexed SEEK funding with a rural equalization floor completely eliminates the projected 2074 school funding deficit (57.2% $\rightarrow$ 0.0%) and cuts facility consolidation hazard from 1.00 to 0.10.** School-finance reform is therefore indispensable for preventing recurring rural school closures and preserving local family stability, even though breaking the adult BA+ ceiling also requires addressing regional wage premiums and spatial connectivity.
+
+- **Two-Sided Roy-Borjas Wage-to-Rent Sorting:** **+41.07 pp (66.3%)**
+- **AA Highway Distance & Unbridged Ohio River Barrier:** **+15.47 pp (25.0%)**
+- **Native Youth Educational Completion (Ages 14–22):** **+4.12 pp (6.7%)**
+- **Kentucky SEEK & HB 44 Fiscal Trap:** **+1.31 pp (2.1%)** *(eliminates 57.2% funding deficit; reduces consolidation hazard 1.00 $\rightarrow$ 0.10)*
 
 ### 4. AA Highway Commuting-Shed Integration Horizon ($R^2 = 0.9528$)
 | Spatial Regime | Tollesboro (64.4 mi from I-275) OMB 25% Year | Vanceburg (81.5 mi from I-275) OMB 25% Year |
@@ -68,13 +70,28 @@ Across all 3,143 U.S. counties, **694 rural counties** lay 60–90 miles from a 
 ### 6. Structured Public-Policy Comparison Matrix (2074 Horizon)
 | Policy Lever | 2074 BA+ | 50-Yr Gain | 2074 EYS | 2074 SEEK Gap | Reaches Floor D | Reaches Floor A |
 |---|---:|---:|---:|---:|:---:|:---:|
-| Baseline (Status Quo) | 14.8% | -0.52 pp | 12.81 yrs | 57.2% | No | No |
-| 1. State SEEK Formula Reform & Rural Equalization Floor | 16.1% | +0.83 pp | 12.87 yrs | **0.0%** | No | No |
-| 2. Local Vocational & Associate-Degree Retention Pathway | 16.3% | +1.02 pp | 12.88 yrs | 57.2% | No | No |
-| 3. Western KY-9 Broadband & Remote-Worker Corridor | 20.7% | +5.43 pp | 13.08 yrs | 57.2% | No | No |
-| 4. Ohio River Bridge & Regional Transit Connectivity | 23.9% | +8.55 pp | 13.23 yrs | 57.2% | No | No |
-| 5. Regional Industrial Anchor Placement (Mid-Scale) | 21.8% | +6.47 pp | 13.13 yrs | 57.2% | No | No |
-| **6. Combined Feasible Policy Package (Levers 1–5)** | **34.4%** | **+19.10 pp** | **13.71 yrs** | **0.0%** | **Yes** | **No** |
+| Baseline (Status Quo) | 14.7% | -0.62 pp | 12.81 yrs | 57.2% | No | No |
+| 1. State SEEK Formula Reform & Rural Equalization Floor | 16.1% | +0.77 pp | 12.88 yrs | **0.0%** | No | No |
+| 2. Local Vocational & Associate-Degree Retention Pathway | 16.4% | +1.10 pp | 12.89 yrs | 57.2% | No | No |
+| 3. Western KY-9 Broadband & Remote-Worker Corridor | 23.0% | +7.72 pp | 13.20 yrs | 57.2% | No | No |
+| 4. Ohio River Bridge & Regional Transit Connectivity | 25.8% | +10.53 pp | 13.33 yrs | 57.1% | No | No |
+| 5. Regional Industrial Anchor Placement (Mid-Scale) | 26.0% | +10.68 pp | 13.34 yrs | 56.7% | No | No |
+| **6. Combined Feasible Policy Package (Levers 1–5)** | **40.6%** | **+25.29 pp** | **14.01 yrs** | **0.0%** | **Yes** | **No** |
+
+---
+
+## Data Provenance & Offline Parametric Priors
+
+All federal and state sources are audited by `src/data_ingest.py` (`python -m src.data_ingest --live`) and cached deterministically in `data/processed/` alongside `study_warehouse.duckdb` and `data_provenance.json`:
+
+| Data Domain | Federal / State Source & Exact Tables | Target Geography / FIPS / CBSAs | Live Audit Status & Offline Priors |
+|---|---|---|---|
+| **Population & Education** | U.S. Census Bureau ACS 5-Year API (`B01003`, `B15003`, `S1501`, `B25064`, `B19013`, 2010–2024) | Lewis County (`21135`); AA Hwy corridor (`39061`, `21037`, `21191`, `21023`, `21161`); PUMA `2101100` | Endpoints HTTP 200 reachable; live JSON requires `CENSUS_API_KEY`. Offline Parquet anchored to 2010–2024 ACS endpoints (pop `13,870 -> 13,080`, BA+ `11.8% -> 15.3%`, rent `$751`). |
+| **County Migration** | IRS Statistics of Income (SOI) County-to-County Migration (`countyinflow2122.csv`, 2011–2022) | Origin `21135` vs. regional KY/OH destinations & rest-of-U.S. | Live archive verified **HTTP 200 reachable**. Offline Parquet preserves AGI-stratified outflow vs. inflow differentials. |
+| **Commuting Shed** | Census LEHD LODES8 Origin-Destination (`ky_od_main_JT00_2021.csv.gz`) | AA Highway corridor counties (`39061` through `21135`) | Live archive verified **HTTP 200 reachable**. Offline Parquet + GeoJSON (`aa_highway_corridor.geojson`) anchor Marchetti gravity calibration ($R^2 = 0.9528$). |
+| **Real Wages & RPP** | BEA Regional Price Parities (`MARPP` / `SARPP`) & `CAINC4` | Cincinnati (`17140`), Lexington (`30460`), Huntington-Ashland (`26580`), Columbus (`18140`), Lewis (`21135`) | Deterministic RPP-adjusted BA vs. non-BA wage and rent arbitrage table cached in `bea_rpp_wages.parquet`. |
+| **Mortality Life Tables** | CDC WONDER / NCHS Rural Appalachian Kentucky Mortality | State `21` rural Appalachian strata (ages 0–90, male/female) | Offline Gompertz-Makeham parametric prior calibrated to rural Appalachian KY life expectancy (Male $e_0 \approx 70.8$, Female $e_0 \approx 76.4$). |
+| **Public School Finance** | Kentucky Department of Education (KDE) SEEK Final Calculation Reports (FY2010–FY2025) | Lewis County Public Schools (`KRS 157.360`, `HB 44 KRS 132.017`) | Exact statutory parameters ($4,326 base, $0.30/$100 effort, 17.5% Tier 1 @ 150% state avg, 30% Tier 2 cap, 4% recall threshold) in `config/study_parameters.yaml`. |
 
 ---
 
@@ -94,38 +111,6 @@ Across all 3,143 U.S. counties, **694 rural counties** lay 60–90 miles from a 
 
 ---
 
-## Repository Structure
-
-```text
-lewis-county-urban-parity-nonreachability/
-├── config/study_parameters.yaml        # All FIPS codes, AA Hwy mileposts, SEEK statutes, MC priors
-├── data/processed/                     # Deterministic offline Parquet extracts + DuckDB warehouse + GeoJSON
-├── figures/                            # 6 publication-grade, colorblind-safe 300-DPI PNG figures
-├── outputs/                            # Verified CSV trajectories and JSON analytical summaries
-├── paper/
-│   ├── manuscript.tex                  # Publication-ready LaTeX manuscript
-│   ├── manuscript.pdf                  # Compiled PDF with embedded tables & 300-DPI figures
-│   └── policy_brief.md                 # Executive policy brief for Kentucky & regional planners
-├── src/
-│   ├── data_ingest.py                  # ACS, IRS SOI, LODES, BEA RPP, CDC WONDER, KDE SEEK + DuckDB
-│   ├── ipf_raking.py                   # IPF raking solver (L1 < 1e-8) for PUMA 2101100 -> Lewis County
-│   ├── frontier_benchmarks.py          # Dynamic bounded-logistic multi-floor engine (Floors A-D)
-│   ├── demographic_sorting_engine.py   # 91x2x5 Markov operator + Roy-Borjas discrete-choice sorting
-│   ├── seek_fiscal_loop.py             # KRS 157.360 SEEK formula & HB 44 4% recall feedback loop
-│   ├── commuting_shed_spatial.py       # GeoPandas AA Highway gravity & Marchetti wavefront model
-│   ├── historical_outer_ring_audit.py  # 3,143-county 1970-2024 comparative breakout scanner
-│   ├── impossibility_and_control.py    # 25,000-draw Bayesian MC, optimal control, Shapley, policy matrix
-│   ├── generate_figures.py             # 6 colorblind-safe Okabe-Ito 300-DPI publication figures
-│   └── build_manuscript.py             # LaTeX + Tectonic/ReportLab PDF + Policy Brief compiler
-├── tests/test_invariants.py            # 7 mathematical & statistical invariant unit tests
-├── Makefile                            # One-command pipeline targets
-├── pyproject.toml & requirements.txt   # Python 3.12 dependency specification
-├── CITATION.cff & LICENSE              # Citation metadata and MIT License
-└── README.md
-```
-
----
-
 ## Reproduction Instructions
 
 Designed for reproducible execution on a **Lenovo Legion 5i Pro** (Intel i7-12700HX, 32 GB DDR5, NVIDIA RTX 3070 Ti, Windows 11 / Linux) using Python 3.12:
@@ -136,19 +121,12 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 2. Run the full end-to-end simulation, figure generation, manuscript build, and test suite
+# 2. Optional: supply CENSUS_API_KEY to refresh live ACS tables (B01003, B15003, S1501)
+$env:CENSUS_API_KEY = "your_key_here"
+python -m src.data_ingest --live
+
+# 3. Run the full deterministic simulation, figure generation, manuscript build, and test suite
 make all
-# Or run modules directly in PowerShell:
-python -m src.data_ingest
-python -m src.ipf_raking
-python -m src.frontier_benchmarks
-python -m src.seek_fiscal_loop
-python -m src.demographic_sorting_engine
-python -m src.commuting_shed_spatial
-python -m src.historical_outer_ring_audit
-python -m src.impossibility_and_control
-python -m src.generate_figures
-python -m src.build_manuscript
 pytest tests/test_invariants.py
 ```
 

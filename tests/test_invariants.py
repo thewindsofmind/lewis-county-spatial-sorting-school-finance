@@ -95,10 +95,10 @@ def test_seek_statutory_boundaries():
 
 
 def test_markov_spectral_radius_and_stationary_ceiling(cfg):
-    """Verify spectral radius stability and that stationary ceiling lies strictly below Floor A."""
+    """Verify baseline spectral radius lies in [0.994, 0.999] matching 2010-2024 ACS drift."""
     params = default_sorting_params(cfg)
     eq = compute_stationary_ceiling(cfg, params)
-    assert 0.85 < eq["spectral_radius"] < 1.05
+    assert 0.994 <= eq["spectral_radius"] <= 0.999, f"Expected rho in [0.994, 0.999], got {eq['spectral_radius']}"
     assert 0.08 < eq["s_eq_analytical"] < 0.35
     assert 0.08 < eq["s_eq_numerical_t300"] < 0.35
     assert eq["s_eq_numerical_t300"] < cfg["benchmarks"]["floor_a"]["target_ba_2024"]

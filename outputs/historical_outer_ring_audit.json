@@ -169,37 +169,37 @@
   ],
   "lewis_injected_shock_counterfactuals_50yr": {
     "lewis_baseline": {
-      "ba_2074_h50": 0.1478,
-      "ba_gain_50yr_pp": -0.52,
-      "eys_2074_h50": 12.806,
+      "ba_2074_h50": 0.1468,
+      "ba_gain_50yr_pp": -0.62,
+      "eys_2074_h50": 12.814,
       "reaches_floor_d_rural_90th": false,
       "reaches_floor_a_urban_parity": false
     },
     "shock_river_bridge_plus_commute": {
-      "ba_2074_h50": 0.2296,
-      "ba_gain_50yr_pp": 7.66,
-      "eys_2074_h50": 13.188,
+      "ba_2074_h50": 0.2494,
+      "ba_gain_50yr_pp": 9.64,
+      "eys_2074_h50": 13.292,
       "reaches_floor_d_rural_90th": false,
       "reaches_floor_a_urban_parity": false
     },
     "shock_industrial_anchor_toyota_scale": {
-      "ba_2074_h50": 0.2242,
-      "ba_gain_50yr_pp": 7.12,
-      "eys_2074_h50": 13.159,
+      "ba_2074_h50": 0.2693,
+      "ba_gain_50yr_pp": 11.63,
+      "eys_2074_h50": 13.38,
       "reaches_floor_d_rural_90th": false,
       "reaches_floor_a_urban_parity": false
     },
     "shock_university_or_defense_anchor": {
-      "ba_2074_h50": 0.2755,
-      "ba_gain_50yr_pp": 12.25,
-      "eys_2074_h50": 13.395,
-      "reaches_floor_d_rural_90th": false,
+      "ba_2074_h50": 0.3437,
+      "ba_gain_50yr_pp": 19.07,
+      "eys_2074_h50": 13.722,
+      "reaches_floor_d_rural_90th": true,
       "reaches_floor_a_urban_parity": false
     },
     "shock_sunbelt_metro_spillover": {
-      "ba_2074_h50": 0.3647,
-      "ba_gain_50yr_pp": 21.17,
-      "eys_2074_h50": 13.821,
+      "ba_2074_h50": 0.4404,
+      "ba_gain_50yr_pp": 28.74,
+      "eys_2074_h50": 14.184,
       "reaches_floor_d_rural_90th": true,
       "reaches_floor_a_urban_parity": false
     }

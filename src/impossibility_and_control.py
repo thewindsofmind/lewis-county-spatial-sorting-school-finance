@@ -112,10 +112,10 @@ def run_bayesian_monte_carlo(
     # Track first-passage times (np.inf if never crossed)
     fpt = {fk: np.full(n_draws, np.inf, dtype=np.float64) for fk in floor_curves}
 
-    # Mean adult annual mortality & youth entry calibrated to full 91x2x5 operator
-    mean_mort_ba = 0.0135
-    mean_mort_non = 0.0168
-    entry_rate = 0.0145
+    # Mean adult annual mortality & youth entry calibrated to 2010-2024 ACS drift (rho ~ 0.996)
+    mean_mort_ba = 0.0155
+    mean_mort_non = 0.0185
+    entry_rate = 0.0132
 
     # Regime-switching persistent shock state (0 initially)
     regime_ba_boost = np.zeros(n_draws, dtype=np.float64)

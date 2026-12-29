@@ -123,12 +123,12 @@ demographic_sorting:
     amenity_home_bias_ba: -0.68
     amenity_home_bias_non_ba: 0.82
     base_outmigration_rate_22_34_ba: 0.118
-    base_outmigration_rate_22_34_non_ba: 0.032
-    base_inmigration_rate_ba: 0.0085
-    base_inmigration_rate_non_ba: 0.0245
+    base_outmigration_rate_22_34_non_ba: 0.038
+    base_inmigration_rate_ba: 0.0046
+    base_inmigration_rate_non_ba: 0.0102
     retiree_inmigration_share_non_ba: 0.875
-    crude_birth_rate: 0.0108
-    fertility_tfr: 1.82
+    crude_birth_rate: 0.0096
+    fertility_tfr: 1.66
 
 seek_fiscal:
   base_per_pupil_2024: 4326.0
@@ -163,8 +163,8 @@ monte_carlo_priors:
   # Prior standard deviations for Bayesian posterior predictive draws
   youth_ba_prob_sd: 0.025
   ba_outmigration_sd: 0.018
-  ba_inmigration_sd: 0.0032
-  non_ba_inmigration_sd: 0.0045
+  ba_inmigration_sd: 0.0016
+  non_ba_inmigration_sd: 0.0025
   seek_erosion_sd: 0.005
   school_elasticity_sd: 0.09
   wavefront_speed_sd_mi_decade: 0.85

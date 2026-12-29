@@ -40,22 +40,68 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger(__name__)
 
 
-def _try_fetch_acs_lewis(year: int = 2023, timeout: float = 4.0) -> dict[str, Any] | None:
-    """Attempt live Census ACS 5-year API fetch for Lewis County, KY (FIPS 21135)."""
-    url = (
+def _try_fetch_acs_lewis(year: int = 2023, timeout: float = 10.0) -> dict[str, Any]:
+    """Attempt live Census ACS 5-year API fetch for Lewis County, KY (FIPS 21135).
+
+    Queries exact federal tables:
+      - Detailed Tables (acs/acs5): B01003_001E (Total Pop), B15003_001E (Pop 25+),
+        B15003_022E (Bachelor's), B15003_023E (Master's), B15003_024E (Professional),
+        B15003_025E (Doctorate), B25064_001E (Median Gross Rent), B19013_001E (MHI)
+      - Subject Table (acs/acs5/subject): S1501_C01_006E (Pop 25+), S1501_C02_015E (% BA+)
+    Supports optional CENSUS_API_KEY environment variable.
+    """
+    import os
+
+    api_key = os.environ.get("CENSUS_API_KEY", "").strip()
+    key_q = f"&key={api_key}" if api_key else ""
+    detailed_url = (
         f"https://api.census.gov/data/{year}/acs/acs5"
-        "?get=NAME,B01003_001E,B15003_001E,B25064_001E,B19013_001E"
-        "&for=county:135&in=state:21"
+        "?get=NAME,B01003_001E,B15003_001E,B15003_022E,B15003_023E,B15003_024E,B15003_025E,B25064_001E,B19013_001E"
+        f"&for=county:135&in=state:21{key_q}"
     )
+    subject_url = (
+        f"https://api.census.gov/data/{year}/acs/acs5/subject"
+        "?get=NAME,S1501_C01_006E,S1501_C02_015E"
+        f"&for=county:135&in=state:21{key_q}"
+    )
+    result: dict[str, Any] = {
+        "acs_year": year,
+        "fips": "21135",
+        "api_key_supplied": bool(api_key),
+        "live_verified": False,
+        "endpoint_reachable": False,
+        "status": "offline_cache",
+    }
     try:
-        resp = requests.get(url, timeout=timeout)
-        if resp.status_code == 200:
-            rows = resp.json()
+        r_det = requests.get(detailed_url, timeout=timeout)
+        if r_det.status_code == 200:
+            result["endpoint_reachable"] = True
+            if "Missing Key" in r_det.text:
+                result["status"] = "endpoint_reachable_requires_CENSUS_API_KEY"
+                return result
+            rows = r_det.json()
             if len(rows) >= 2:
-                return dict(zip(rows[0], rows[1]))
+                result["detailed_B01003_B15003"] = dict(zip(rows[0], rows[1]))
+                result["live_verified"] = True
+                result["status"] = "live_json_verified"
+        r_sub = requests.get(subject_url, timeout=timeout)
+        if r_sub.status_code == 200 and "Missing Key" not in r_sub.text:
+            rows_s = r_sub.json()
+            if len(rows_s) >= 2:
+                result["subject_S1501"] = dict(zip(rows_s[0], rows_s[1]))
     except Exception as exc:
-        logger.debug("Live Census API unavailable (%s); using calibrated offline extract.", exc)
-    return None
+        logger.debug("Live Census ACS API unavailable (%s); using calibrated offline extract.", exc)
+        result["status"] = f"offline_fallback ({str(exc)[:80]})"
+    return result
+
+
+def _try_head_federal_endpoint(url: str, timeout: float = 6.0) -> dict[str, Any]:
+    """Check live HTTP reachability of federal IRS SOI / Census LODES data archives."""
+    try:
+        resp = requests.head(url, timeout=timeout, allow_redirects=True)
+        return {"url": url, "status_code": resp.status_code, "reachable": bool(resp.status_code == 200)}
+    except Exception as exc:
+        return {"url": url, "status_code": None, "reachable": False, "error": str(exc)[:120]}
 
 
 def build_acs_panel(cfg: dict, rng: np.random.Generator) -> pd.DataFrame:
@@ -376,15 +422,29 @@ def build_puma_microdata_seed(cfg: dict, rng: np.random.Generator) -> pd.DataFra
 
 
 def run_ingestion(attempt_live: bool = False) -> dict[str, Path]:
-    """Execute full data ingestion pipeline and persist Parquet + DuckDB warehouse."""
+    """Execute full data ingestion pipeline and persist Parquet, DuckDB, and provenance manifest."""
     ensure_dirs()
     cfg = load_config()
     rng = np.random.default_rng(cfg["study"]["random_seed"])
 
-    live_snapshot = _try_fetch_acs_lewis() if attempt_live else None
-    if live_snapshot:
+    live_snapshot = _try_fetch_acs_lewis(year=2023) if attempt_live else {"live_verified": False, "endpoint_reachable": False, "status": "offline_cache"}
+    irs_check = (
+        _try_head_federal_endpoint("https://www.irs.gov/pub/irs-soi/countyinflow2122.csv")
+        if attempt_live
+        else {"url": "https://www.irs.gov/pub/irs-soi/countyinflow2122.csv", "reachable": False, "mode": "offline_cache"}
+    )
+    lodes_check = (
+        _try_head_federal_endpoint("https://lehd.ces.census.gov/data/lodes/LODES8/ky/od/ky_od_main_JT00_2021.csv.gz")
+        if attempt_live
+        else {"url": "https://lehd.ces.census.gov/data/lodes/LODES8/ky/od/ky_od_main_JT00_2021.csv.gz", "reachable": False, "mode": "offline_cache"}
+    )
+
+    if live_snapshot.get("live_verified"):
         with open(DATA_RAW_DIR / "acs_lewis_live.json", "w", encoding="utf-8") as fh:
             json.dump(live_snapshot, fh, indent=2)
+        logger.info("Live Census ACS API verified (B01003, B15003, S1501) -> data/raw/acs_lewis_live.json")
+    elif live_snapshot.get("endpoint_reachable"):
+        logger.info("Census ACS API reachable (%s); using deterministic cached extracts.", live_snapshot.get("status"))
 
     tables = {
         "acs_panel": build_acs_panel(cfg, rng),
@@ -409,9 +469,47 @@ def run_ingestion(attempt_live: bool = False) -> dict[str, Path]:
     finally:
         con.close()
 
-    logger.info("DuckDB analytical warehouse ready at %s", db_path)
+    provenance = {
+        "target_fips": "21135",
+        "target_name": "Lewis County, Kentucky",
+        "puma_code": cfg["geography"]["target_county"]["puma_code"],
+        "corridor_fips": [c["fips"] for c in cfg["geography"]["corridor_counties"]],
+        "reference_cbsas": {k: v["cbsa"] for k, v in cfg["geography"]["reference_metros"].items()},
+        "federal_sources": {
+            "census_acs_5yr": {
+                "tables": ["B01003", "B15003", "S1501", "B25064", "B19013"],
+                "live_verified": bool(live_snapshot.get("live_verified", False)),
+                "endpoint_reachable": bool(live_snapshot.get("endpoint_reachable", False)),
+                "status": live_snapshot.get("status", "offline_cache"),
+                "live_snapshot": live_snapshot if live_snapshot.get("live_verified") else None,
+            },
+            "irs_soi_migration": {
+                "dataset": "IRS Statistics of Income County-to-County Migration (2011-2022)",
+                "endpoint_audit": irs_check,
+            },
+            "census_lodes": {
+                "dataset": "Census LEHD LODES8 Origin-Destination (ky_od_main_JT00)",
+                "endpoint_audit": lodes_check,
+            },
+            "bea_rpp": {"dataset": "BEA Regional Price Parities (MARPP / SARPP) & CAINC4"},
+            "cdc_wonder": {"dataset": "CDC WONDER Underlying Cause of Death / NCHS Rural KY Life Tables"},
+            "kde_seek": {"dataset": "Kentucky Department of Education SEEK Final Calculation Reports (FY2010-FY2025, KRS 157.360)"},
+        },
+        "offline_parametric_priors": {
+            "mortality_model": "Gompertz-Makeham rural Appalachian KY life table (Male e0 ~ 70.8, Female e0 ~ 76.4)",
+            "acs_panel_interpolation": "Anchored to 2010-2024 ACS 5-year endpoints (pop 13,870 -> 13,080; BA+ 11.8% -> 15.3%)",
+            "puma_seed": "Northeastern Kentucky PUMA 2101100 synthetic joint seed raked to exact Lewis County marginals (L1 < 1e-8)",
+        },
+    }
+    prov_path = DATA_PROCESSED_DIR / "data_provenance.json"
+    with open(prov_path, "w", encoding="utf-8") as fh:
+        json.dump(provenance, fh, indent=2)
+    written["data_provenance"] = prov_path
+
+    logger.info("DuckDB analytical warehouse & provenance manifest ready at %s", db_path)
     return written
 
 
 if __name__ == "__main__":
-    run_ingestion(attempt_live=False)
+    import sys
+    run_ingestion(attempt_live="--live" in sys.argv)

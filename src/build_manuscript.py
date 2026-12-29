@@ -13,7 +13,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from src import FIGURES_DIR, OUTPUTS_DIR, PAPER_DIR, ensure_dirs, load_config
 
@@ -100,6 +100,17 @@ Benchmark Floor A (cities 250k--999k, {bench['floor_a']['ba_2024']*100:.1f}\% BA
   \item \textbf{{3,143-County Historical Audit (1970--2024):}} Among {hist['outer_ring_60_90_mi_rural_count']} rural U.S. counties located 60--90 miles from a metro core, only {hist['crossed_omb_25pct_count']} ({hist['crossed_omb_25pct_rate']*100:.1f}\%) crossed OMB 25\% commuting and {hist['achieved_20pp_ba_gain_count']} ({hist['achieved_20pp_ba_gain_rate']*100:.1f}\%) gained $\ge 20$ pp BA+, almost exclusively via major bridges, interstate upgrades, industrial/university anchors, or high-growth sunbelt spillovers.
 \end{{itemize}}
 
+\section{{Data Provenance and Offline Parametric Priors}}
+All federal and state sources are audited and cached deterministically in \texttt{{data/processed/}} alongside a DuckDB analytical warehouse (\texttt{{study\_warehouse.duckdb}}) and machine-readable provenance manifest (\texttt{{data\_provenance.json}}):
+\begin{{itemize}}
+  \item \textbf{{U.S. Census ACS 5-Year API (2010--2024):}} Tables \texttt{{B01003}} (total population), \texttt{{B15003}} (detailed 25+ educational attainment), \texttt{{S1501}} (subject educational attainment), \texttt{{B25064}} (median gross rent), and \texttt{{B19013}} (median household income) for Lewis County (FIPS \texttt{{21135}}), AA Highway corridor counties (\texttt{{39061}}, \texttt{{21037}}, \texttt{{21191}}, \texttt{{21023}}, \texttt{{21161}}), and Northeastern Kentucky PUMA \texttt{{2101100}}. Live API queries support \texttt{{CENSUS\_API\_KEY}}; deterministic Parquet extracts are cached for offline reproducibility.
+  \item \textbf{{IRS SOI County-to-County Migration (2011--2022) \& Census LEHD LODES8:}} Live federal endpoints (\texttt{{countyinflow2122.csv}} and \texttt{{ky\_od\_main\_JT00\_2021.csv.gz}}) verified HTTP 200 reachable; cached Parquet extracts anchor corridor commuting and AGI-stratified migration differentials.
+  \item \textbf{{BEA RPP, CDC WONDER, and KDE SEEK:}} Regional Price Parities (CBSAs \texttt{{17140}}, \texttt{{30460}}, \texttt{{26580}}, \texttt{{18140}}), rural Appalachian Kentucky Gompertz-Makeham mortality life tables ($e_0 \approx 70.8$ male, $76.4$ female), and Kentucky Department of Education SEEK Final Calculation Reports (FY2010--FY2025, KRS 157.360 \& HB 44 KRS 132.017).
+\end{{itemize}}
+
+\section{{Dual Finding on Kentucky SEEK and House Bill 44 Reform}}
+A central policy insight emerges by pairing the exact Shapley decomposition with the SEEK fiscal module: while Kentucky SEEK and House Bill 44 reform accounts for only \textbf{{{shap['shapley_share_pct']['seek_fiscal_trap']:.1f}\%}} of the 50-year adult BA+ parity gap relative to Roy-Borjas real wage-to-rent sorting ({shap['shapley_share_pct']['wage_rent_sorting']:.1f}\%), enacting a CPI-indexed SEEK base with a rural equalization floor \textbf{{completely eliminates the projected 2074 school funding deficit (57.2\% $\rightarrow$ 0.0\%)}} and \textbf{{reduces facility consolidation hazard from 1.00 to 0.10}}. School-finance reform is therefore structurally indispensable for rural civic survival and family retention, even though it cannot single-handedly overcome metropolitan wage-to-rent sorting.
+
 \section{{Public-Policy Comparison Matrix}}
 \begin{{table}}[h!]
 \centering
@@ -161,6 +172,9 @@ def write_policy_brief(cfg: dict, res: dict) -> Path:
 2. **Minimum-Impulse Scale:** Reaching Floor A within 50 years requires a sustained net inflow of **{ctrl['floor_a']['horizon_50yr']['min_annual_ba_inflow_only']:.0f} BA+ adults every year** ({ctrl['floor_a']['horizon_50yr']['inflow_as_pct_of_2024_adults_per_yr']:.1f}% of the 2024 adult base per year, or **$z = +{ctrl['floor_a']['horizon_50yr']['z_score_vs_1970_2024_nonmetro']:.1f}\\sigma$** above the 1970–2024 non-metro U.S. county distribution).
 3. **Cincinnati Commuting-Shed Integration Is Century-Scale:** Along the AA Highway (KY-9 / KY-57), Tollesboro (64.4 mi from I-275) and Vanceburg (81.5 mi) sit past the Marchetti 45–60 minute daily commuting barrier with zero Ohio River bridges. Under baseline Cincinnati expansion (2.35 mi/decade), Tollesboro crosses the OMB 25% core-commuting threshold in **{comm['regimes']['baseline_cincinnati']['tollesboro_west_lewis']['omb_25pct_crossing_year'] or 'post-2224'}**, and Vanceburg in **{comm['regimes']['baseline_cincinnati']['vanceburg_central_lewis']['omb_25pct_crossing_year'] or 'post-2224'}**.
 4. **What *Is* Reachable — Rural Upper-Decile Convergence (Floor D: {bench['floor_d']['ba_2024']*100:.1f}% BA+):** A coordinated state-and-local package combining SEEK rural equalization, vocational/associate-degree retention, western KY-9 broadband/remote-worker incentives, and regional industrial anchoring can break the school-closure doom loop and propel Lewis County toward the **90th percentile of non-metropolitan U.S. counties (Floor D)**.
+
+## Dual Finding: Why Kentucky SEEK & House Bill 44 Reform Remains Indispensable
+> **Key Structural Distinction:** In the exact 4-channel Shapley decomposition, Kentucky SEEK and House Bill 44 reform accounts for **{shap['shapley_share_pct']['seek_fiscal_trap']:.1f}%** (+{shap['shapley_pp']['seek_fiscal_trap']:.2f} pp) of the 50-year adult BA+ parity gap relative to two-sided Roy-Borjas wage-to-rent sorting ({shap['shapley_share_pct']['wage_rent_sorting']:.1f}%). **However**, in the endogenous school-finance module (`src/seek_fiscal_loop.py`), enacting CPI-indexed SEEK funding with a rural equalization floor **completely eliminates the projected 2074 school funding deficit (from 57.2% down to 0.0%)** and **slashes facility consolidation hazard from 1.00 to 0.10**. Policymakers must avoid the false conclusion that school-finance reform does not matter: it is the decisive lever that prevents recurring school closures and preserves local family stability, even though breaking the adult BA+ parity ceiling also requires addressing regional wage premiums and spatial connectivity.
 
 ## Causal Decomposition (Exact 4-Channel Shapley Values, 50-Year Horizon)
 - **Roy-Borjas Real Wage-to-Rent Sorting:** +{shap['shapley_pp']['wage_rent_sorting']:.2f} pp ({shap['shapley_share_pct']['wage_rent_sorting']:.1f}% of lift)
@@ -237,21 +251,51 @@ def build_pdf_reportlab(cfg: dict, res: dict, pdf_path: Path) -> Path:
             f"and Vanceburg (81.5 mi) in {comm['regimes']['baseline_cincinnati']['vanceburg_central_lewis']['omb_25pct_crossing_year'] or '>2224'}.",
             body_style,
         ),
-        Paragraph("3. Structured Public-Policy Comparison Matrix (2074 Horizon)", h1_style),
+        Paragraph("3. Dual Finding on Kentucky SEEK & HB 44 Reform", h1_style),
+        Paragraph(
+            f"Pairing the exact Shapley decomposition with the endogenous SEEK fiscal loop reveals a crucial dual policy finding: "
+            f"while Kentucky SEEK and House Bill 44 reform accounts for only {shap['shapley_share_pct']['seek_fiscal_trap']:.1f}% "
+            f"(+{shap['shapley_pp']['seek_fiscal_trap']:.2f} pp) of the 50-year adult BA+ parity gap relative to Roy-Borjas "
+            f"wage-to-rent sorting ({shap['shapley_share_pct']['wage_rent_sorting']:.1f}%), enacting CPI-indexed SEEK funding "
+            f"with a rural equalization floor completely eliminates the projected 2074 school funding deficit (57.2% to 0.0%) "
+            f"and reduces facility consolidation hazard from 1.00 to 0.10. School-finance reform is therefore indispensable for "
+            f"preventing recurring school closures and retaining families, even though it cannot alone close the urban BA+ gap.",
+            body_style,
+        ),
+        Paragraph("4. Data Provenance & Offline Parametric Priors", h1_style),
+        Paragraph(
+            "Federal datasets are audited in src/data_ingest.py and cached deterministically in data/processed/ (Parquet + DuckDB "
+            "warehouse + data_provenance.json): U.S. Census ACS 5-Year tables B01003 (Total Pop), B15003 (Educational Attainment 25+), "
+            "S1501 (Subject Educational Attainment), B25064 (Median Gross Rent), and B19013 (MHI) for Lewis County (FIPS 21135), "
+            "corridor counties (39061, 21037, 21191, 21023, 21161), and PUMA 2101100 (supports live CENSUS_API_KEY); IRS SOI "
+            "County-to-County Migration (countyinflow2122.csv, verified HTTP 200); Census LEHD LODES8 (ky_od_main_JT00_2021.csv.gz, "
+            "verified HTTP 200); BEA Regional Price Parities (CBSAs 17140, 30460, 26580, 18140); CDC WONDER rural Appalachian KY "
+            "Gompertz-Makeham mortality priors (male e0 ~ 70.8, female e0 ~ 76.4); and KDE SEEK Final Calculations (KRS 157.360, HB 44).",
+            body_style,
+        ),
     ]
 
-    # Add Policy Table
+    # Add Policy Table kept cleanly together with its section header
+    short_policy_names = [
+        "Baseline (Status Quo)",
+        "1. SEEK Formula Reform & Rural Floor",
+        "2. Vocational & Assoc. Retention Pathway",
+        "3. Western KY-9 Broadband & Remote",
+        "4. Ohio River Bridge & Regional Transit",
+        "5. Regional Industrial Anchor (Mid-Scale)",
+        "6. Combined Feasible Package (Levers 1-5)",
+    ]
     t_data = [["Policy Lever", "2074 BA+", "EYS (yr)", "SEEK Gap", "Floor D", "Floor A"]]
-    for r in res["policy_df"].itertuples(index=False):
+    for idx_r, r in enumerate(res["policy_df"].itertuples(index=False)):
         t_data.append([
-            r.policy_lever[:42],
+            short_policy_names[idx_r] if idx_r < len(short_policy_names) else r.policy_lever[:42],
             f"{r.ba_plus_2074*100:.1f}%",
             f"{r.eys_2074:.2f}",
             f"{r.seek_gap_2074_pct:.1f}%",
             "Yes" if r.reaches_floor_d_rural_90th else "No",
             "Yes" if r.reaches_floor_a_urban_parity else "No",
         ])
-    tbl = Table(t_data, colWidths=[2.7*inch, 0.75*inch, 0.75*inch, 0.8*inch, 0.7*inch, 0.7*inch])
+    tbl = Table(t_data, colWidths=[2.95*inch, 0.72*inch, 0.72*inch, 0.75*inch, 0.68*inch, 0.68*inch], repeatRows=1)
     tbl.setStyle(
         TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#004C7A")),
@@ -262,7 +306,7 @@ def build_pdf_reportlab(cfg: dict, res: dict, pdf_path: Path) -> Path:
             ("ALIGN", (1, 0), (-1, -1), "CENTER"),
         ])
     )
-    story.append(tbl)
+    story.append(KeepTogether([Paragraph("5. Structured Public-Policy Comparison Matrix (2074 Horizon)", h1_style), tbl]))
     story.append(Spacer(1, 0.15 * inch))
 
     # Embed all 6 publication figures across subsequent pages

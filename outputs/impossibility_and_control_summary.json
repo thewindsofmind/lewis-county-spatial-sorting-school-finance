@@ -1,20 +1,21 @@
 {
   "stationary_ceiling": {
-    "s_eq_analytical": 0.13649,
-    "s_eq_numerical_t300": 0.15151,
-    "eys_eq_numerical_t300": 12.8189,
-    "spectral_radius": 1.02115,
-    "retained_youth_ba_share_at_25": 0.15486,
+    "s_eq_analytical": 0.11657,
+    "s_eq_numerical_t300": 0.1997,
+    "eys_eq_numerical_t300": 13.0413,
+    "spectral_radius": 0.99621,
+    "baseline_50yr_pop_cagr": -0.00711,
+    "retained_youth_ba_share_at_25": 0.15732,
     "native_youth_ba_completion_at_22": 0.195
   },
   "monte_carlo": {
     "n_draws": 25000,
     "backend": "numpy_vectorized",
     "include_regime_switching": true,
-    "ba_2074_median": 0.14155,
-    "ba_2074_p95": 0.22272,
-    "ba_2124_median": 0.14466,
-    "ba_2224_median": 0.15545,
+    "ba_2074_median": 0.12279,
+    "ba_2074_p95": 0.20426,
+    "ba_2124_median": 0.12452,
+    "ba_2224_median": 0.13843,
     "floors": {
       "floor_a": {
         "non_convergence_prob_h50": 1.0,
@@ -47,13 +48,13 @@
         "unconditional_expected_fpt": "infinite"
       },
       "floor_d": {
-        "non_convergence_prob_h50": 0.99992,
-        "convergence_prob_h50": 8e-05,
-        "non_convergence_prob_h100": 0.99988,
-        "convergence_prob_h100": 0.00012,
-        "non_convergence_prob_h200": 0.99948,
-        "convergence_prob_h200": 0.00052,
-        "conditional_median_fpt_years": 147.0,
+        "non_convergence_prob_h50": 1.0,
+        "convergence_prob_h50": 0.0,
+        "non_convergence_prob_h100": 0.99984,
+        "convergence_prob_h100": 0.00016,
+        "non_convergence_prob_h200": 0.99888,
+        "convergence_prob_h200": 0.00112,
+        "conditional_median_fpt_years": 148.5,
         "unconditional_expected_fpt": "infinite"
       }
     }
@@ -64,28 +65,28 @@
         "target_ba_at_horizon": 0.6286,
         "required_gain_pp": 47.56,
         "z_score_vs_1970_2024_nonmetro": 6.8,
-        "min_annual_ba_inflow_only": 1205.4,
-        "cumulative_ba_inflow_only": 36162.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 13.25,
-        "min_annual_ba_inflow_with_joint_reform": 897.0
+        "min_annual_ba_inflow_only": 741.4,
+        "cumulative_ba_inflow_only": 22242.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 8.15,
+        "min_annual_ba_inflow_with_joint_reform": 548.4
       },
       "horizon_50yr": {
         "target_ba_at_horizon": 0.6484,
         "required_gain_pp": 49.54,
         "z_score_vs_1970_2024_nonmetro": 7.19,
-        "min_annual_ba_inflow_only": 1420.3,
-        "cumulative_ba_inflow_only": 71015.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 15.61,
-        "min_annual_ba_inflow_with_joint_reform": 921.3
+        "min_annual_ba_inflow_only": 639.6,
+        "cumulative_ba_inflow_only": 31980.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 7.03,
+        "min_annual_ba_inflow_with_joint_reform": 419.4
       },
       "horizon_75yr": {
         "target_ba_at_horizon": 0.6632,
         "required_gain_pp": 51.02,
         "z_score_vs_1970_2024_nonmetro": 7.48,
-        "min_annual_ba_inflow_only": 2207.6,
-        "cumulative_ba_inflow_only": 165572.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 24.26,
-        "min_annual_ba_inflow_with_joint_reform": 1253.0
+        "min_annual_ba_inflow_only": 693.7,
+        "cumulative_ba_inflow_only": 52030.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 7.62,
+        "min_annual_ba_inflow_with_joint_reform": 418.5
       }
     },
     "floor_c": {
@@ -93,28 +94,28 @@
         "target_ba_at_horizon": 0.5479,
         "required_gain_pp": 39.49,
         "z_score_vs_1970_2024_nonmetro": 5.21,
-        "min_annual_ba_inflow_only": 791.4,
-        "cumulative_ba_inflow_only": 23742.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 8.7,
-        "min_annual_ba_inflow_with_joint_reform": 577.5
+        "min_annual_ba_inflow_only": 497.1,
+        "cumulative_ba_inflow_only": 14914.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 5.46,
+        "min_annual_ba_inflow_with_joint_reform": 358.8
       },
       "horizon_50yr": {
         "target_ba_at_horizon": 0.5667,
         "required_gain_pp": 41.37,
         "z_score_vs_1970_2024_nonmetro": 5.58,
-        "min_annual_ba_inflow_only": 856.5,
-        "cumulative_ba_inflow_only": 42827.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 9.41,
-        "min_annual_ba_inflow_with_joint_reform": 549.0
+        "min_annual_ba_inflow_only": 402.9,
+        "cumulative_ba_inflow_only": 20145.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 4.43,
+        "min_annual_ba_inflow_with_joint_reform": 257.3
       },
       "horizon_75yr": {
         "target_ba_at_horizon": 0.5812,
         "required_gain_pp": 42.82,
         "z_score_vs_1970_2024_nonmetro": 5.87,
-        "min_annual_ba_inflow_only": 1143.3,
-        "cumulative_ba_inflow_only": 85750.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 12.56,
-        "min_annual_ba_inflow_with_joint_reform": 665.8
+        "min_annual_ba_inflow_only": 392.6,
+        "cumulative_ba_inflow_only": 29449.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 4.31,
+        "min_annual_ba_inflow_with_joint_reform": 235.1
       }
     },
     "floor_d": {
@@ -122,68 +123,68 @@
         "target_ba_at_horizon": 0.3422,
         "required_gain_pp": 18.92,
         "z_score_vs_1970_2024_nonmetro": 1.17,
-        "min_annual_ba_inflow_only": 247.4,
-        "cumulative_ba_inflow_only": 7423.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 2.72,
-        "min_annual_ba_inflow_with_joint_reform": 155.4
+        "min_annual_ba_inflow_only": 162.4,
+        "cumulative_ba_inflow_only": 4873.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 1.79,
+        "min_annual_ba_inflow_with_joint_reform": 98.2
       },
       "horizon_50yr": {
         "target_ba_at_horizon": 0.3586,
         "required_gain_pp": 20.56,
         "z_score_vs_1970_2024_nonmetro": 1.49,
-        "min_annual_ba_inflow_only": 245.1,
-        "cumulative_ba_inflow_only": 12257.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 2.69,
-        "min_annual_ba_inflow_with_joint_reform": 132.0
+        "min_annual_ba_inflow_only": 123.9,
+        "cumulative_ba_inflow_only": 6194.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 1.36,
+        "min_annual_ba_inflow_with_joint_reform": 62.0
       },
       "horizon_75yr": {
         "target_ba_at_horizon": 0.3732,
         "required_gain_pp": 22.02,
         "z_score_vs_1970_2024_nonmetro": 1.78,
-        "min_annual_ba_inflow_only": 282.4,
-        "cumulative_ba_inflow_only": 21181.0,
-        "inflow_as_pct_of_2024_adults_per_yr": 3.1,
-        "min_annual_ba_inflow_with_joint_reform": 142.5
+        "min_annual_ba_inflow_only": 107.9,
+        "cumulative_ba_inflow_only": 8091.0,
+        "inflow_as_pct_of_2024_adults_per_yr": 1.19,
+        "min_annual_ba_inflow_with_joint_reform": 50.3
       }
     }
   },
   "shapley_decomposition": {
     "horizon_years": 50,
-    "v_baseline_ba": 0.14783,
-    "v_all_barriers_removed_ba": 0.75202,
-    "total_lift_pp": 60.419,
+    "v_baseline_ba": 0.1468,
+    "v_all_barriers_removed_ba": 0.76653,
+    "total_lift_pp": 61.973,
     "shapley_pp": {
-      "wage_rent_sorting": 41.835,
-      "local_youth_completion": 3.514,
-      "seek_fiscal_trap": 1.319,
-      "spatial_commuting_distance": 13.751
+      "wage_rent_sorting": 41.068,
+      "local_youth_completion": 4.123,
+      "seek_fiscal_trap": 1.313,
+      "spatial_commuting_distance": 15.469
     },
     "shapley_share_pct": {
-      "wage_rent_sorting": 69.24,
-      "local_youth_completion": 5.82,
-      "seek_fiscal_trap": 2.18,
-      "spatial_commuting_distance": 22.76
+      "wage_rent_sorting": 66.27,
+      "local_youth_completion": 6.65,
+      "seek_fiscal_trap": 2.12,
+      "spatial_commuting_distance": 24.96
     },
     "additivity_residual": 1.1102230246251565e-16
   },
   "policy_matrix": [
     {
       "policy_lever": "Baseline (Status Quo)",
-      "ba_plus_2074": 0.1478,
-      "ba_gain_vs_2024_pp": -0.52,
-      "eys_2074": 12.806,
-      "total_pop_2074": 16895.0,
-      "seek_gap_2074_pct": 57.23,
+      "ba_plus_2074": 0.1468,
+      "ba_gain_vs_2024_pp": -0.62,
+      "eys_2074": 12.814,
+      "total_pop_2074": 9156.0,
+      "seek_gap_2074_pct": 57.2,
       "consolidation_hazard_2074": 1.0,
       "reaches_floor_d_rural_90th": false,
       "reaches_floor_a_urban_parity": false
     },
     {
       "policy_lever": "1. State SEEK Formula Reform & Rural Equalization Floor",
-      "ba_plus_2074": 0.1613,
-      "ba_gain_vs_2024_pp": 0.83,
-      "eys_2074": 12.869,
-      "total_pop_2074": 17515.0,
+      "ba_plus_2074": 0.1607,
+      "ba_gain_vs_2024_pp": 0.77,
+      "eys_2074": 12.879,
+      "total_pop_2074": 9555.0,
       "seek_gap_2074_pct": 0.0,
       "consolidation_hazard_2074": 0.099,
       "reaches_floor_d_rural_90th": false,
@@ -191,54 +192,54 @@
     },
     {
       "policy_lever": "2. Local Vocational & Associate-Degree Retention Pathway",
-      "ba_plus_2074": 0.1632,
-      "ba_gain_vs_2024_pp": 1.02,
-      "eys_2074": 12.875,
-      "total_pop_2074": 17242.0,
-      "seek_gap_2074_pct": 57.23,
+      "ba_plus_2074": 0.164,
+      "ba_gain_vs_2024_pp": 1.1,
+      "eys_2074": 12.891,
+      "total_pop_2074": 9298.0,
+      "seek_gap_2074_pct": 57.2,
       "consolidation_hazard_2074": 1.0,
       "reaches_floor_d_rural_90th": false,
       "reaches_floor_a_urban_parity": false
     },
     {
       "policy_lever": "3. Western KY-9 Broadband & Remote-Worker Corridor Incentives",
-      "ba_plus_2074": 0.2073,
-      "ba_gain_vs_2024_pp": 5.43,
-      "eys_2074": 13.084,
-      "total_pop_2074": 18532.0,
-      "seek_gap_2074_pct": 57.21,
+      "ba_plus_2074": 0.2302,
+      "ba_gain_vs_2024_pp": 7.72,
+      "eys_2074": 13.203,
+      "total_pop_2074": 10294.0,
+      "seek_gap_2074_pct": 57.18,
       "consolidation_hazard_2074": 1.0,
       "reaches_floor_d_rural_90th": false,
       "reaches_floor_a_urban_parity": false
     },
     {
       "policy_lever": "4. Ohio River Bridge & Regional Transit Connectivity",
-      "ba_plus_2074": 0.2385,
-      "ba_gain_vs_2024_pp": 8.55,
-      "eys_2074": 13.229,
-      "total_pop_2074": 19664.0,
-      "seek_gap_2074_pct": 57.21,
+      "ba_plus_2074": 0.2583,
+      "ba_gain_vs_2024_pp": 10.53,
+      "eys_2074": 13.333,
+      "total_pop_2074": 10830.0,
+      "seek_gap_2074_pct": 57.06,
       "consolidation_hazard_2074": 1.0,
       "reaches_floor_d_rural_90th": false,
       "reaches_floor_a_urban_parity": false
     },
     {
       "policy_lever": "5. Regional Industrial Anchor Placement (Mid-Scale)",
-      "ba_plus_2074": 0.2177,
-      "ba_gain_vs_2024_pp": 6.47,
-      "eys_2074": 13.129,
-      "total_pop_2074": 18811.0,
-      "seek_gap_2074_pct": 57.22,
+      "ba_plus_2074": 0.2598,
+      "ba_gain_vs_2024_pp": 10.68,
+      "eys_2074": 13.337,
+      "total_pop_2074": 10633.0,
+      "seek_gap_2074_pct": 56.73,
       "consolidation_hazard_2074": 1.0,
       "reaches_floor_d_rural_90th": false,
       "reaches_floor_a_urban_parity": false
     },
     {
       "policy_lever": "6. Combined Feasible Policy Package (Levers 1-5)",
-      "ba_plus_2074": 0.344,
-      "ba_gain_vs_2024_pp": 19.1,
-      "eys_2074": 13.714,
-      "total_pop_2074": 23635.0,
+      "ba_plus_2074": 0.4059,
+      "ba_gain_vs_2024_pp": 25.29,
+      "eys_2074": 14.009,
+      "total_pop_2074": 13800.0,
       "seek_gap_2074_pct": 0.0,
       "consolidation_hazard_2074": 0.099,
       "reaches_floor_d_rural_90th": true,

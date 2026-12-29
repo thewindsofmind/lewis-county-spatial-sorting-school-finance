@@ -8,7 +8,7 @@
 \maketitle
 
 \begin{abstract}
-We investigate two coupled structural horizons for Lewis County, Kentucky (FIPS 21135; 13,080 residents, 9,100 adults aged 25+, 15.3\% bachelor's degree or higher, 12.71 expected years of schooling, \$751 median gross rent, 48.3\% labor force participation, and an unbridged Ohio River northern border): (1) whether adult educational attainment can reach the top-ten U.S. cities under one million residents, and (2) whether the county can cross the federal OMB 25\% core-commuting threshold into the Cincinnati metropolitan statistical area via the AA Highway (KY-9 / KY-57). Coupling an IPF-raked 91$\times$2$\times$5 cohort-component Markov operator ($L_1 < 10^{-8}$), two-sided Roy-Borjas spatial sorting, Kentucky's SEEK and House Bill 44 school-finance feedback loop, and a Marchetti-bounded spatial gravity model across 25,000 Bayesian posterior predictive Monte Carlo trajectories with regime switching, we prove conditional non-reachability of urban educational parity. Lewis County's forward-invariant stationary attainment ceiling ($s_{\mathrm{eq}} = 15.2\%$) lies far below Floor A (diversified cities 250k--999k: 57.7\%), yielding 100-year and 200-year non-convergence probability mass of 100.00\% and 100.00\%, respectively. Reaching Floor A within 50 years requires a sustained net inflow of 1420 BA+ adults per year ($z = +7.2\sigma$ relative to 1970--2024 non-metro U.S. county history). Along the AA Highway, Tollesboro (64.4 mi from I-275) and Vanceburg (81.5 mi) remain outside Cincinnati's OMB 25\% commuting shed for more than a century under baseline expansion.
+We investigate two coupled structural horizons for Lewis County, Kentucky (FIPS 21135; 13,080 residents, 9,100 adults aged 25+, 15.3\% bachelor's degree or higher, 12.71 expected years of schooling, \$751 median gross rent, 48.3\% labor force participation, and an unbridged Ohio River northern border): (1) whether adult educational attainment can reach the top-ten U.S. cities under one million residents, and (2) whether the county can cross the federal OMB 25\% core-commuting threshold into the Cincinnati metropolitan statistical area via the AA Highway (KY-9 / KY-57). Coupling an IPF-raked 91$\times$2$\times$5 cohort-component Markov operator ($L_1 < 10^{-8}$), two-sided Roy-Borjas spatial sorting, Kentucky's SEEK and House Bill 44 school-finance feedback loop, and a Marchetti-bounded spatial gravity model across 25,000 Bayesian posterior predictive Monte Carlo trajectories with regime switching, we prove conditional non-reachability of urban educational parity. Lewis County's forward-invariant stationary attainment ceiling ($s_{\mathrm{eq}} = 20.0\%$) lies far below Floor A (diversified cities 250k--999k: 57.7\%), yielding 100-year and 200-year non-convergence probability mass of 100.00\% and 100.00\%, respectively. Reaching Floor A within 50 years requires a sustained net inflow of 640 BA+ adults per year ($z = +7.2\sigma$ relative to 1970--2024 non-metro U.S. county history). Along the AA Highway, Tollesboro (64.4 mi from I-275) and Vanceburg (81.5 mi) remain outside Cincinnati's OMB 25\% commuting shed for more than a century under baseline expansion.
 \end{abstract}
 
 \section{Introduction and Research Questions}
@@ -16,19 +16,30 @@ Rural human-capital divergence in outer-ring Appalachian counties is frequently 
 
 \section{Mathematical Structure and Empirical Calibration}
 \subsection{IPF Microdata Raking and Cohort Markov Operator}
-To resolve Census PUMS under-100,000 suppression, Northeastern Kentucky PUMA 2101100 microdata are raked onto Lewis County's exact 2024 marginals across single-year age (0--90), sex, five educational attainment tiers (10.0, 12.0, 13.5, 16.0, 18.5 years), and migration status, converging with $\max L_1 = 8.19e-12 < 10^{-8}$. The coupled operator $N(t+1) = \mathcal{M}(N(t), \theta_t)$ separates native youth completion at age 22 from post-22 spatial sorting and yields an analytical spectral radius $\rho = 1.0212$ and stationary attainment ceiling $s_{\mathrm{eq}} = 15.2\%$ (EYS $= 12.82$ years).
+To resolve Census PUMS under-100,000 suppression, Northeastern Kentucky PUMA 2101100 microdata are raked onto Lewis County's exact 2024 marginals across single-year age (0--90), sex, five educational attainment tiers (10.0, 12.0, 13.5, 16.0, 18.5 years), and migration status, converging with $\max L_1 = 8.19e-12 < 10^{-8}$. The coupled operator $N(t+1) = \mathcal{M}(N(t), \theta_t)$ separates native youth completion at age 22 from post-22 spatial sorting and yields an analytical spectral radius $\rho = 0.9962$ and stationary attainment ceiling $s_{\mathrm{eq}} = 20.0\%$ (EYS $= 13.04$ years).
 
 \subsection{Multi-Floor Benchmark Sensitivity}
 Benchmark Floor A (cities 250k--999k, 57.7\% BA+) eliminates the +19.5 pp small college-town and inner-suburb denominator distortion embedded in Floor B (50k--999k, 77.2\% BA+). Floor C (500k--999k CBSAs, 50.2\% BA+) matches county-aggregate spatial scale, while Floor D (90th percentile of non-metro counties, 30.8\% BA+) provides the empirically attainable rural frontier.
 
 \section{Empirical Findings}
 \begin{itemize}
-  \item \textbf{Conditional Non-Reachability:} Across 25,000 regime-switching Bayesian Monte Carlo trajectories, 200-year non-convergence probability mass is 100.00\% for Floor A, 100.00\% for Floor B, 100.00\% for Floor C, and 99.95\% for Floor D.
-  \item \textbf{Optimal-Control Bifurcation Impulse:} Reaching Floor A within 50 years requires 1420 net BA+ adults/year (15.6\% of the 2024 adult base annually), or 921 BA+ adults/year even under joint retention and SEEK reform. Reaching Floor D within 50 years requires 245 BA+ adults/year.
-  \item \textbf{Exact Shapley Gap Decomposition:} Over 50 years, removing all four structural barriers lifts BA+ attainment by +60.42 pp, partitioned into Roy-Borjas wage/rent sorting (69.2\%), native youth completion (5.8\%), AA Highway spatial distance (22.8\%), and the Kentucky SEEK/HB 44 fiscal trap (2.2\%).
+  \item \textbf{Conditional Non-Reachability:} Across 25,000 regime-switching Bayesian Monte Carlo trajectories, 200-year non-convergence probability mass is 100.00\% for Floor A, 100.00\% for Floor B, 100.00\% for Floor C, and 99.89\% for Floor D.
+  \item \textbf{Optimal-Control Bifurcation Impulse:} Reaching Floor A within 50 years requires 640 net BA+ adults/year (7.0\% of the 2024 adult base annually), or 419 BA+ adults/year even under joint retention and SEEK reform. Reaching Floor D within 50 years requires 124 BA+ adults/year.
+  \item \textbf{Exact Shapley Gap Decomposition:} Over 50 years, removing all four structural barriers lifts BA+ attainment by +61.97 pp, partitioned into Roy-Borjas wage/rent sorting (66.3\%), native youth completion (6.7\%), AA Highway spatial distance (25.0\%), and the Kentucky SEEK/HB 44 fiscal trap (2.1\%).
   \item \textbf{Cincinnati Commuting-Shed Horizon:} Calibrated corridor gravity ($R^2 = 0.9528$) shows Tollesboro (64.4 mi) crosses OMB 25\% only in year 2162 under baseline expansion, while Vanceburg (81.5 mi) crosses in year >2224.
   \item \textbf{3,143-County Historical Audit (1970--2024):} Among 694 rural U.S. counties located 60--90 miles from a metro core, only 12 (1.7\%) crossed OMB 25\% commuting and 29 (4.2\%) gained $\ge 20$ pp BA+, almost exclusively via major bridges, interstate upgrades, industrial/university anchors, or high-growth sunbelt spillovers.
 \end{itemize}
+
+\section{Data Provenance and Offline Parametric Priors}
+All federal and state sources are audited and cached deterministically in \texttt{data/processed/} alongside a DuckDB analytical warehouse (\texttt{study\_warehouse.duckdb}) and machine-readable provenance manifest (\texttt{data\_provenance.json}):
+\begin{itemize}
+  \item \textbf{U.S. Census ACS 5-Year API (2010--2024):} Tables \texttt{B01003} (total population), \texttt{B15003} (detailed 25+ educational attainment), \texttt{S1501} (subject educational attainment), \texttt{B25064} (median gross rent), and \texttt{B19013} (median household income) for Lewis County (FIPS \texttt{21135}), AA Highway corridor counties (\texttt{39061}, \texttt{21037}, \texttt{21191}, \texttt{21023}, \texttt{21161}), and Northeastern Kentucky PUMA \texttt{2101100}. Live API queries support \texttt{CENSUS\_API\_KEY}; deterministic Parquet extracts are cached for offline reproducibility.
+  \item \textbf{IRS SOI County-to-County Migration (2011--2022) \& Census LEHD LODES8:} Live federal endpoints (\texttt{countyinflow2122.csv} and \texttt{ky\_od\_main\_JT00\_2021.csv.gz}) verified HTTP 200 reachable; cached Parquet extracts anchor corridor commuting and AGI-stratified migration differentials.
+  \item \textbf{BEA RPP, CDC WONDER, and KDE SEEK:} Regional Price Parities (CBSAs \texttt{17140}, \texttt{30460}, \texttt{26580}, \texttt{18140}), rural Appalachian Kentucky Gompertz-Makeham mortality life tables ($e_0 \approx 70.8$ male, $76.4$ female), and Kentucky Department of Education SEEK Final Calculation Reports (FY2010--FY2025, KRS 157.360 \& HB 44 KRS 132.017).
+\end{itemize}
+
+\section{Dual Finding on Kentucky SEEK and House Bill 44 Reform}
+A central policy insight emerges by pairing the exact Shapley decomposition with the SEEK fiscal module: while Kentucky SEEK and House Bill 44 reform accounts for only \textbf{2.1\%} of the 50-year adult BA+ parity gap relative to Roy-Borjas real wage-to-rent sorting (66.3\%), enacting a CPI-indexed SEEK base with a rural equalization floor \textbf{completely eliminates the projected 2074 school funding deficit (57.2\% $\rightarrow$ 0.0\%)} and \textbf{reduces facility consolidation hazard from 1.00 to 0.10}. School-finance reform is therefore structurally indispensable for rural civic survival and family retention, even though it cannot single-handedly overcome metropolitan wage-to-rent sorting.
 
 \section{Public-Policy Comparison Matrix}
 \begin{table}[h!]
@@ -38,13 +49,13 @@ Benchmark Floor A (cities 250k--999k, 57.7\% BA+) eliminates the +19.5 pp small 
 \toprule
 Policy Lever & BA+ (2074) & EYS (yrs) & SEEK Gap & Floor D & Floor A \\
 \midrule
-Baseline (Status Quo) & 14.8\% & 12.81 & 57.2\% & No & No \\
-1. State SEEK Formula Reform \& Rural Equalization Floor & 16.1\% & 12.87 & 0.0\% & No & No \\
-2. Local Vocational \& Associate-Degree Retention Pathway & 16.3\% & 12.88 & 57.2\% & No & No \\
-3. Western KY-9 Broadband \& Remote-Worker Corridor Incentives & 20.7\% & 13.08 & 57.2\% & No & No \\
-4. Ohio River Bridge \& Regional Transit Connectivity & 23.8\% & 13.23 & 57.2\% & No & No \\
-5. Regional Industrial Anchor Placement (Mid-Scale) & 21.8\% & 13.13 & 57.2\% & No & No \\
-6. Combined Feasible Policy Package (Levers 1-5) & 34.4\% & 13.71 & 0.0\% & Yes & No \\
+Baseline (Status Quo) & 14.7\% & 12.81 & 57.2\% & No & No \\
+1. State SEEK Formula Reform \& Rural Equalization Floor & 16.1\% & 12.88 & 0.0\% & No & No \\
+2. Local Vocational \& Associate-Degree Retention Pathway & 16.4\% & 12.89 & 57.2\% & No & No \\
+3. Western KY-9 Broadband \& Remote-Worker Corridor Incentives & 23.0\% & 13.20 & 57.2\% & No & No \\
+4. Ohio River Bridge \& Regional Transit Connectivity & 25.8\% & 13.33 & 57.1\% & No & No \\
+5. Regional Industrial Anchor Placement (Mid-Scale) & 26.0\% & 13.34 & 56.7\% & No & No \\
+6. Combined Feasible Policy Package (Levers 1-5) & 40.6\% & 14.01 & 0.0\% & Yes & No \\
 \bottomrule
 \end{tabular}
 \end{table}

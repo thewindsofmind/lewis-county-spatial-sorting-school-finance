@@ -1,8 +1,8 @@
 policy_lever,ba_plus_2074,ba_gain_vs_2024_pp,eys_2074,total_pop_2074,seek_gap_2074_pct,consolidation_hazard_2074,reaches_floor_d_rural_90th,reaches_floor_a_urban_parity
-Baseline (Status Quo),0.1478,-0.52,12.806,16895.0,57.23,1.0,False,False
-1. State SEEK Formula Reform & Rural Equalization Floor,0.1613,0.83,12.869,17515.0,0.0,0.099,False,False
-2. Local Vocational & Associate-Degree Retention Pathway,0.1632,1.02,12.875,17242.0,57.23,1.0,False,False
-3. Western KY-9 Broadband & Remote-Worker Corridor Incentives,0.2073,5.43,13.084,18532.0,57.21,1.0,False,False
-4. Ohio River Bridge & Regional Transit Connectivity,0.2385,8.55,13.229,19664.0,57.21,1.0,False,False
-5. Regional Industrial Anchor Placement (Mid-Scale),0.2177,6.47,13.129,18811.0,57.22,1.0,False,False
-6. Combined Feasible Policy Package (Levers 1-5),0.344,19.1,13.714,23635.0,0.0,0.099,True,False
+Baseline (Status Quo),0.1468,-0.62,12.814,9156.0,57.2,1.0,False,False
+1. State SEEK Formula Reform & Rural Equalization Floor,0.1607,0.77,12.879,9555.0,0.0,0.099,False,False
+2. Local Vocational & Associate-Degree Retention Pathway,0.164,1.1,12.891,9298.0,57.2,1.0,False,False
+3. Western KY-9 Broadband & Remote-Worker Corridor Incentives,0.2302,7.72,13.203,10294.0,57.18,1.0,False,False
+4. Ohio River Bridge & Regional Transit Connectivity,0.2583,10.53,13.333,10830.0,57.06,1.0,False,False
+5. Regional Industrial Anchor Placement (Mid-Scale),0.2598,10.68,13.337,10633.0,56.73,1.0,False,False
+6. Combined Feasible Policy Package (Levers 1-5),0.4059,25.29,14.009,13800.0,0.0,0.099,True,False

@@ -378,14 +378,21 @@ def compute_stationary_ceiling(
     comp = _youth_completion_vector(cfg, params)
     p_youth_ba = float(comp[3] + comp[4])
 
-    # Average annual adult survival rate and youth entry rate into 25+ pool
-    mean_adult_sx = float(sx[25:80].mean())
-    # Effective annual exit rates for BA+ vs non-BA adults (mortality + weighted age-averaged out-migration)
+    # Stationary-cohort-weighted annual adult survival rate and empirical age-25 youth entry rate
+    # calibrated to 2010-2024 ACS Lewis County population drift (13,870 -> 13,080; -0.42%/yr)
+    init_state, _ = load_initial_state_and_mortality(cfg)
+    # Weight adult mortality by stationary survivorship L_x (reflecting aging 55+ rural cohort structure)
+    sx_avg = sx[25:].mean(axis=1)
+    lx = np.cumprod(np.concatenate([[1.0], sx_avg[:-1]]))
+    lx_weights = lx / lx.sum()
+    mean_adult_sx = float(np.dot(lx_weights, sx_avg))
+
+    # Effective annual exit rates for BA+ vs non-BA adults (weighted age-averaged out-migration)
     eff_out_ba = 0.28 * rates["ba_out_22_34"] + 0.25 * (0.36 * rates["ba_out_22_34"]) + 0.47 * (0.14 * rates["ba_out_22_34"])
     eff_out_non = 0.28 * rates["non_ba_out_22_34"] + 0.25 * (0.42 * rates["non_ba_out_22_34"]) + 0.47 * (0.18 * rates["non_ba_out_22_34"])
 
-    # Youth cohort entry fraction (~1.45% of adult 25+ pool enters at age 25 each year after age 22-24 sorting)
-    entry_rate = 0.0145
+    # Empirical age-25 cohort entry fraction (~1.32% of adult 25+ pool enters each year)
+    entry_rate = float(init_state[25].sum() / max(1.0, init_state[25:].sum()))
     retained_youth_ba = p_youth_ba * ((1.0 - rates["ba_out_22_34"]) ** 3)
     retained_youth_non = (1.0 - p_youth_ba) * ((1.0 - rates["non_ba_out_22_34"]) ** 3)
     entry_ba_share = retained_youth_ba / max(1e-9, retained_youth_ba + retained_youth_non)
@@ -407,12 +414,14 @@ def compute_stationary_ceiling(
     traj = simulate_coupled_trajectory(cfg, params, horizon_years=300)
     s_eq_numerical = float(traj["ba_plus_share"].iloc[-1])
     eys_eq_numerical = float(traj["expected_years_schooling"].iloc[-1])
+    cagr_50yr = float((traj.loc[traj["horizon_year"] == 50, "total_pop"].iloc[0] / traj.loc[traj["horizon_year"] == 0, "total_pop"].iloc[0]) ** (1.0 / 50.0) - 1.0)
 
     return {
         "s_eq_analytical": round(s_eq_analytical, 5),
         "s_eq_numerical_t300": round(s_eq_numerical, 5),
         "eys_eq_numerical_t300": round(eys_eq_numerical, 4),
         "spectral_radius": round(spectral_radius, 5),
+        "baseline_50yr_pop_cagr": round(cagr_50yr, 5),
         "retained_youth_ba_share_at_25": round(entry_ba_share, 5),
         "native_youth_ba_completion_at_22": round(p_youth_ba, 5),
     }

@@ -259,7 +259,8 @@ def fig4_shapley_and_optimal_control(cfg: dict) -> Path:
     ax2.set_xticklabels([f"{h}-Year Horizon" for h in horizons])
     ax2.set_ylabel("Minimum Sustained Annual Net BA+ Inflow (Adults/Yr)")
     ax2.set_title(f"B. Optimal-Control Impulse (Floor A 50-yr: z = +{z_a50:.1f}σ)")
-    ax2.legend(loc="upper right", fontsize=8.2)
+    ax2.set_ylim(0, max(920, max(inflows) * 1.28))
+    ax2.legend(loc="upper right", fontsize=8.0, frameon=True, facecolor="white", framealpha=0.95)
 
     fig.suptitle("Figure 4. Causal Gap Decomposition and Optimal-Control Bifurcation Impulse", y=1.02, fontweight="bold")
     fig.tight_layout()
@@ -302,15 +303,30 @@ def fig5_historical_3143_county_audit(cfg: dict) -> Path:
     ax.scatter([81.5], [9.5], c=OKABE["black"], marker="D", s=85, zorder=6, label="Lewis County, KY (Vanceburg, 81.5 mi)")
     ax.annotate("Lewis Co., KY", (81.5, 9.5), xytext=(95, 5.5), fontsize=8.5, fontweight="bold", arrowprops=dict(arrowstyle="->", lw=1.1))
 
-    # Annotate key documented breakout cases
+    # Annotate key documented breakout cases with collision-free offsets
+    offset_map = {
+        "Chatham": (8, 4),
+        "Queen Anne": (8, 4),
+        "Fauquier": (8, -4),
+        "Scott": (10, 6),
+        "Bastrop": (-56, -16),
+    }
     for r in doc.itertuples(index=False):
-        if any(k in r.county_name for k in ["Scott", "Chatham", "Queen Anne", "Fauquier", "Bastrop"]):
-            short = r.county_name.replace(" County", "")
-            ax.annotate(short, (r.dist_to_metro_core_mi, r.ba_gain_1970_2024 * 100), textcoords="offset points", xytext=(5, 4), fontsize=7.6)
+        for key, xy_off in offset_map.items():
+            if key in r.county_name:
+                short = r.county_name.replace(" County", "")
+                ax.annotate(
+                    short,
+                    (r.dist_to_metro_core_mi, r.ba_gain_1970_2024 * 100),
+                    textcoords="offset points",
+                    xytext=xy_off,
+                    fontsize=7.8,
+                    arrowprops=dict(arrowstyle="-", color=OKABE["gray"], lw=0.6) if key == "Bastrop" else None,
+                )
 
-    ax.set_title("Figure 5. 54-Year U.S. County Educational Convergence Audit (1970–2024, N = 3,143 Counties)")
+    ax.set_title("Figure 5. 54-Year U.S. County Educational Convergence Audit (1970–2024, N = 3,143)", pad=12)
     ax.set_xlabel("Highway Distance to Nearest Mid/Large Metropolitan Core (Miles)")
-    ax.set_ylabel("54-Year Adult BA+ Attainment Gain, 1970–2024 (Percentage Points)")
+    ax.set_ylabel("54-Year Adult BA+ Gain, 1970–2024 (pp)")
     ax.set_xlim(25, 210)
     ax.set_ylim(0, 44)
     ax.legend(loc="upper right", fontsize=8.0)
@@ -349,7 +365,7 @@ def fig6_policy_comparison_matrix(cfg: dict) -> Path:
     ax1.set_xlim(0, 64)
     for b, v in zip(bars1, df["ba_plus_2074"] * 100):
         ax1.text(v + 0.8, b.get_y() + b.get_height() / 2, f"{v:.1f}%", va="center", fontsize=8.3, fontweight="bold")
-    ax1.legend(loc="lower right", fontsize=7.8)
+    ax1.legend(loc="upper right", fontsize=7.8, frameon=True, facecolor="white", framealpha=0.95)
 
     bars2 = ax2.barh(y, df["eys_2074"], color=colors, height=0.6, edgecolor="black", lw=0.5)
     ax2.axvline(cfg["benchmarks"]["floor_d"]["target_eys_2024"], color=OKABE["green"], ls="--", lw=1.6, label="Floor D EYS (13.72 yrs)")
@@ -359,7 +375,7 @@ def fig6_policy_comparison_matrix(cfg: dict) -> Path:
     ax2.set_xlim(11.5, 15.8)
     for b, v in zip(bars2, df["eys_2074"]):
         ax2.text(v + 0.05, b.get_y() + b.get_height() / 2, f"{v:.2f} yr", va="center", fontsize=8.3, fontweight="bold")
-    ax2.legend(loc="lower right", fontsize=7.8)
+    ax2.legend(loc="upper right", fontsize=7.8, frameon=True, facecolor="white", framealpha=0.95)
 
     fig.suptitle("Figure 6. Public-Policy Lever Comparison Matrix for Lewis County, Kentucky (2074 Horizon)", y=1.02, fontweight="bold")
     fig.tight_layout()

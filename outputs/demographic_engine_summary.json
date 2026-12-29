@@ -1,0 +1,27 @@
+{
+  "roy_borjas_rates": {
+    "log_wage_gap_ba": 0.2055,
+    "log_wage_gap_non_ba": 0.047,
+    "log_rent_saving": 0.3541,
+    "ba_out_22_34": 0.118,
+    "non_ba_out_22_34": 0.032,
+    "ba_in_rate": 0.0085,
+    "non_ba_in_rate": 0.0245
+  },
+  "stationary_equilibrium": {
+    "s_eq_analytical": 0.13649,
+    "s_eq_numerical_t300": 0.15151,
+    "eys_eq_numerical_t300": 12.8189,
+    "spectral_radius": 1.02115,
+    "retained_youth_ba_share_at_25": 0.15486,
+    "native_youth_ba_completion_at_22": 0.195
+  },
+  "ba_2024": 0.153,
+  "ba_2074_h50": 0.1478,
+  "ba_2124_h100": 0.1467,
+  "ba_2224_h200": 0.1509,
+  "eys_2024": 12.71,
+  "eys_2074_h50": 12.806,
+  "pop_2024": 13080.0,
+  "pop_2074_h50": 16894.6
+}

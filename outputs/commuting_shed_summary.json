@@ -1,0 +1,89 @@
+{
+  "gravity_fit": {
+    "a0_fit": 0.77433,
+    "tau_fit": 0.02202,
+    "fit_r2": 0.9528
+  },
+  "regimes": {
+    "baseline_cincinnati": {
+      "tollesboro_west_lewis": {
+        "drive_time_2024_min": 83.7,
+        "commute_share_2024": 0.0557,
+        "commute_share_2074_h50": 0.0833,
+        "commute_share_2124_h100": 0.1586,
+        "commute_share_2224_h200": 0.406,
+        "omb_25pct_crossing_year": 2162,
+        "years_to_omb_integration": 138
+      },
+      "vanceburg_central_lewis": {
+        "drive_time_2024_min": 104.7,
+        "commute_share_2024": 0.0337,
+        "commute_share_2074_h50": 0.0435,
+        "commute_share_2124_h100": 0.0582,
+        "commute_share_2224_h200": 0.1784,
+        "omb_25pct_crossing_year": null,
+        "years_to_omb_integration": null
+      }
+    },
+    "accelerated_metro_growth": {
+      "tollesboro_west_lewis": {
+        "drive_time_2024_min": 83.7,
+        "commute_share_2024": 0.0557,
+        "commute_share_2074_h50": 0.1495,
+        "commute_share_2124_h100": 0.3894,
+        "commute_share_2224_h200": 0.6618,
+        "omb_25pct_crossing_year": 2096,
+        "years_to_omb_integration": 72
+      },
+      "vanceburg_central_lewis": {
+        "drive_time_2024_min": 104.7,
+        "commute_share_2024": 0.0337,
+        "commute_share_2074_h50": 0.0566,
+        "commute_share_2124_h100": 0.1586,
+        "commute_share_2224_h200": 0.5383,
+        "omb_25pct_crossing_year": 2144,
+        "years_to_omb_integration": 120
+      }
+    },
+    "corridor_speedup_av": {
+      "tollesboro_west_lewis": {
+        "drive_time_2024_min": 68.8,
+        "commute_share_2024": 0.1665,
+        "commute_share_2074_h50": 0.2626,
+        "commute_share_2124_h100": 0.3566,
+        "commute_share_2224_h200": 0.5829,
+        "omb_25pct_crossing_year": 2068,
+        "years_to_omb_integration": 44
+      },
+      "vanceburg_central_lewis": {
+        "drive_time_2024_min": 85.8,
+        "commute_share_2024": 0.0623,
+        "commute_share_2074_h50": 0.1255,
+        "commute_share_2124_h100": 0.2254,
+        "commute_share_2224_h200": 0.4202,
+        "omb_25pct_crossing_year": 2138,
+        "years_to_omb_integration": 114
+      }
+    },
+    "ohio_river_bridge_hybrid": {
+      "tollesboro_west_lewis": {
+        "drive_time_2024_min": 75.4,
+        "commute_share_2024": 0.1623,
+        "commute_share_2074_h50": 0.271,
+        "commute_share_2124_h100": 0.3764,
+        "commute_share_2224_h200": 0.6165,
+        "omb_25pct_crossing_year": 2064,
+        "years_to_omb_integration": 40
+      },
+      "vanceburg_central_lewis": {
+        "drive_time_2024_min": 94.2,
+        "commute_share_2024": 0.079,
+        "commute_share_2074_h50": 0.1326,
+        "commute_share_2124_h100": 0.2424,
+        "commute_share_2224_h200": 0.4696,
+        "omb_25pct_crossing_year": 2128,
+        "years_to_omb_integration": 104
+      }
+    }
+  }
+}

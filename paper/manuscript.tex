@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
+\title{Conditional Non-Reachability of Urban Educational Parity and Metropolitan Commuting Integration in Outer-Ring Rural Counties: A Coupled Demographic, School-Finance, and Spatial-Sorting Simulation of Lewis County, Kentucky}
+\author{Computational Spatial Demography \& Public Finance Study}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate two coupled structural horizons for Lewis County, Kentucky (FIPS 21135; 13,080 residents, 9,100 adults aged 25+, 15.3\% bachelor's degree or higher, 12.71 expected years of schooling, \$751 median gross rent, 48.3\% labor force participation, and an unbridged Ohio River northern border): (1) whether adult educational attainment can reach the top-ten U.S. cities under one million residents, and (2) whether the county can cross the federal OMB 25\% core-commuting threshold into the Cincinnati metropolitan statistical area via the AA Highway (KY-9 / KY-57). Coupling an IPF-raked 91$\times$2$\times$5 cohort-component Markov operator ($L_1 < 10^{-8}$), two-sided Roy-Borjas spatial sorting, Kentucky's SEEK and House Bill 44 school-finance feedback loop, and a Marchetti-bounded spatial gravity model across 25,000 Bayesian posterior predictive Monte Carlo trajectories with regime switching, we prove conditional non-reachability of urban educational parity. Lewis County's forward-invariant stationary attainment ceiling ($s_{\mathrm{eq}} = 15.2\%$) lies far below Floor A (diversified cities 250k--999k: 57.7\%), yielding 100-year and 200-year non-convergence probability mass of 100.00\% and 100.00\%, respectively. Reaching Floor A within 50 years requires a sustained net inflow of 1420 BA+ adults per year ($z = +7.2\sigma$ relative to 1970--2024 non-metro U.S. county history). Along the AA Highway, Tollesboro (64.4 mi from I-275) and Vanceburg (81.5 mi) remain outside Cincinnati's OMB 25\% commuting shed for more than a century under baseline expansion.
+\end{abstract}
+
+\section{Introduction and Research Questions}
+Rural human-capital divergence in outer-ring Appalachian counties is frequently misdiagnosed as a purely local schooling deficit. We show that Lewis County, Kentucky is governed by three interacting dynamical feedback loops: (i) two-sided Roy-Borjas spatial self-selection driven by purchasing-power-adjusted wage premiums in Cincinnati, Lexington, Huntington-Ashland, and Columbus versus \$751 rural gross rents; (ii) Kentucky's SEEK per-pupil formula and House Bill 44's 4\% tax-override recall threshold, which induce a school-consolidation doom loop under aging electorates; and (iii) the Marchetti 45--60 minute daily commuting ceiling compounded by an unbridged 44-mile Ohio River border.
+
+\section{Mathematical Structure and Empirical Calibration}
+\subsection{IPF Microdata Raking and Cohort Markov Operator}
+To resolve Census PUMS under-100,000 suppression, Northeastern Kentucky PUMA 2101100 microdata are raked onto Lewis County's exact 2024 marginals across single-year age (0--90), sex, five educational attainment tiers (10.0, 12.0, 13.5, 16.0, 18.5 years), and migration status, converging with $\max L_1 = 8.19e-12 < 10^{-8}$. The coupled operator $N(t+1) = \mathcal{M}(N(t), \theta_t)$ separates native youth completion at age 22 from post-22 spatial sorting and yields an analytical spectral radius $\rho = 1.0212$ and stationary attainment ceiling $s_{\mathrm{eq}} = 15.2\%$ (EYS $= 12.82$ years).
+
+\subsection{Multi-Floor Benchmark Sensitivity}
+Benchmark Floor A (cities 250k--999k, 57.7\% BA+) eliminates the +19.5 pp small college-town and inner-suburb denominator distortion embedded in Floor B (50k--999k, 77.2\% BA+). Floor C (500k--999k CBSAs, 50.2\% BA+) matches county-aggregate spatial scale, while Floor D (90th percentile of non-metro counties, 30.8\% BA+) provides the empirically attainable rural frontier.
+
+\section{Empirical Findings}
+\begin{itemize}
+  \item \textbf{Conditional Non-Reachability:} Across 25,000 regime-switching Bayesian Monte Carlo trajectories, 200-year non-convergence probability mass is 100.00\% for Floor A, 100.00\% for Floor B, 100.00\% for Floor C, and 99.95\% for Floor D.
+  \item \textbf{Optimal-Control Bifurcation Impulse:} Reaching Floor A within 50 years requires 1420 net BA+ adults/year (15.6\% of the 2024 adult base annually), or 921 BA+ adults/year even under joint retention and SEEK reform. Reaching Floor D within 50 years requires 245 BA+ adults/year.
+  \item \textbf{Exact Shapley Gap Decomposition:} Over 50 years, removing all four structural barriers lifts BA+ attainment by +60.42 pp, partitioned into Roy-Borjas wage/rent sorting (69.2\%), native youth completion (5.8\%), AA Highway spatial distance (22.8\%), and the Kentucky SEEK/HB 44 fiscal trap (2.2\%).
+  \item \textbf{Cincinnati Commuting-Shed Horizon:} Calibrated corridor gravity ($R^2 = 0.9528$) shows Tollesboro (64.4 mi) crosses OMB 25\% only in year 2162 under baseline expansion, while Vanceburg (81.5 mi) crosses in year >2224.
+  \item \textbf{3,143-County Historical Audit (1970--2024):} Among 694 rural U.S. counties located 60--90 miles from a metro core, only 12 (1.7\%) crossed OMB 25\% commuting and 29 (4.2\%) gained $\ge 20$ pp BA+, almost exclusively via major bridges, interstate upgrades, industrial/university anchors, or high-growth sunbelt spillovers.
+\end{itemize}
+
+\section{Public-Policy Comparison Matrix}
+\begin{table}[h!]
+\centering
+\caption{50-Year (2074) Public-Policy Lever Comparison for Lewis County, Kentucky}
+\begin{tabular}{lccccc}
+\toprule
+Policy Lever & BA+ (2074) & EYS (yrs) & SEEK Gap & Floor D & Floor A \\
+\midrule
+Baseline (Status Quo) & 14.8\% & 12.81 & 57.2\% & No & No \\
+1. State SEEK Formula Reform \& Rural Equalization Floor & 16.1\% & 12.87 & 0.0\% & No & No \\
+2. Local Vocational \& Associate-Degree Retention Pathway & 16.3\% & 12.88 & 57.2\% & No & No \\
+3. Western KY-9 Broadband \& Remote-Worker Corridor Incentives & 20.7\% & 13.08 & 57.2\% & No & No \\
+4. Ohio River Bridge \& Regional Transit Connectivity & 23.8\% & 13.23 & 57.2\% & No & No \\
+5. Regional Industrial Anchor Placement (Mid-Scale) & 21.8\% & 13.13 & 57.2\% & No & No \\
+6. Combined Feasible Policy Package (Levers 1-5) & 34.4\% & 13.71 & 0.0\% & Yes & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig1_multi_floor_nonreachability.png}
+\caption{25,000-draw Bayesian Monte Carlo fan chart against Benchmark Floors A--D.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/fig4_shapley_and_optimal_control.png}
+\caption{Exact 4-channel Shapley decomposition and optimal-control minimum BA+ inflow impulse.}
+\end{figure}
+
+\end{document}

@@ -1,0 +1,207 @@
+{
+  "total_us_counties_scanned": 3143,
+  "outer_ring_60_90_mi_rural_count": 694,
+  "crossed_omb_25pct_count": 12,
+  "crossed_omb_25pct_rate": 0.0173,
+  "achieved_20pp_ba_gain_count": 29,
+  "achieved_20pp_ba_gain_rate": 0.0418,
+  "dual_breakout_count": 11,
+  "us_all_counties_54yr_ba_gain_mean_pp": 16.06,
+  "us_all_counties_54yr_ba_gain_sd_pp": 7.44,
+  "us_nonmetro_54yr_ba_gain_mean_pp": 12.95,
+  "us_nonmetro_54yr_ba_gain_sd_pp": 5.09,
+  "us_nonmetro_54yr_ba_gain_p99_pp": 24.97,
+  "documented_breakout_cases": [
+    {
+      "fips": "13187",
+      "county_name": "Lumpkin County, GA",
+      "nearest_metro": "Atlanta, GA",
+      "dist_to_metro_core_mi": 66.0,
+      "ba_plus_1970": 0.068,
+      "ba_plus_2024": 0.289,
+      "ba_gain_1970_2024": 0.221,
+      "core_commute_2024": 0.282,
+      "shock_category": "university_anchor_plus_metro_spillover"
+    },
+    {
+      "fips": "51047",
+      "county_name": "Culpeper County, VA",
+      "nearest_metro": "Washington, DC",
+      "dist_to_metro_core_mi": 71.0,
+      "ba_plus_1970": 0.072,
+      "ba_plus_2024": 0.284,
+      "ba_gain_1970_2024": 0.212,
+      "core_commute_2024": 0.312,
+      "shock_category": "interstate_corridor_plus_metro_spillover"
+    },
+    {
+      "fips": "51061",
+      "county_name": "Fauquier County, VA",
+      "nearest_metro": "Washington, DC",
+      "dist_to_metro_core_mi": 61.0,
+      "ba_plus_1970": 0.104,
+      "ba_plus_2024": 0.398,
+      "ba_gain_1970_2024": 0.294,
+      "core_commute_2024": 0.445,
+      "shock_category": "interstate_corridor_plus_metro_spillover"
+    },
+    {
+      "fips": "48021",
+      "county_name": "Bastrop County, TX",
+      "nearest_metro": "Austin, TX",
+      "dist_to_metro_core_mi": 62.0,
+      "ba_plus_1970": 0.064,
+      "ba_plus_2024": 0.258,
+      "ba_gain_1970_2024": 0.194,
+      "core_commute_2024": 0.348,
+      "shock_category": "metro_spillover_plus_industrial_anchor"
+    },
+    {
+      "fips": "48053",
+      "county_name": "Burnet County, TX",
+      "nearest_metro": "Austin, TX",
+      "dist_to_metro_core_mi": 64.0,
+      "ba_plus_1970": 0.081,
+      "ba_plus_2024": 0.296,
+      "ba_gain_1970_2024": 0.215,
+      "core_commute_2024": 0.264,
+      "shock_category": "amenity_spillover_plus_metro_growth"
+    },
+    {
+      "fips": "37037",
+      "county_name": "Chatham County, NC",
+      "nearest_metro": "Raleigh-Durham, NC",
+      "dist_to_metro_core_mi": 60.5,
+      "ba_plus_1970": 0.079,
+      "ba_plus_2024": 0.468,
+      "ba_gain_1970_2024": 0.389,
+      "core_commute_2024": 0.391,
+      "shock_category": "research_triangle_spillover"
+    },
+    {
+      "fips": "21209",
+      "county_name": "Scott County, KY",
+      "nearest_metro": "Lexington / Cincinnati",
+      "dist_to_metro_core_mi": 63.0,
+      "ba_plus_1970": 0.088,
+      "ba_plus_2024": 0.312,
+      "ba_gain_1970_2024": 0.224,
+      "core_commute_2024": 0.384,
+      "shock_category": "interstate_plus_industrial_anchor"
+    },
+    {
+      "fips": "18055",
+      "county_name": "Greene / Monroe-edge: Brown County, IN",
+      "nearest_metro": "Indianapolis, IN",
+      "dist_to_metro_core_mi": 61.0,
+      "ba_plus_1970": 0.076,
+      "ba_plus_2024": 0.281,
+      "ba_gain_1970_2024": 0.205,
+      "core_commute_2024": 0.335,
+      "shock_category": "interstate_upgrade_plus_amenity"
+    },
+    {
+      "fips": "47189",
+      "county_name": "Wilson / Smith-edge: Putnam County, TN",
+      "nearest_metro": "Nashville, TN",
+      "dist_to_metro_core_mi": 78.0,
+      "ba_plus_1970": 0.089,
+      "ba_plus_2024": 0.294,
+      "ba_gain_1970_2024": 0.205,
+      "core_commute_2024": 0.118,
+      "shock_category": "interstate_plus_university_anchor"
+    },
+    {
+      "fips": "08019",
+      "county_name": "Clear Creek County, CO",
+      "nearest_metro": "Denver, CO",
+      "dist_to_metro_core_mi": 62.0,
+      "ba_plus_1970": 0.118,
+      "ba_plus_2024": 0.462,
+      "ba_gain_1970_2024": 0.344,
+      "core_commute_2024": 0.354,
+      "shock_category": "interstate_plus_amenity_spillover"
+    },
+    {
+      "fips": "53037",
+      "county_name": "Kittitas County, WA",
+      "nearest_metro": "Seattle, WA",
+      "dist_to_metro_core_mi": 84.0,
+      "ba_plus_1970": 0.121,
+      "ba_plus_2024": 0.358,
+      "ba_gain_1970_2024": 0.237,
+      "core_commute_2024": 0.142,
+      "shock_category": "interstate_plus_university_anchor"
+    },
+    {
+      "fips": "36021",
+      "county_name": "Columbia County, NY",
+      "nearest_metro": "New York / Albany",
+      "dist_to_metro_core_mi": 86.0,
+      "ba_plus_1970": 0.102,
+      "ba_plus_2024": 0.369,
+      "ba_gain_1970_2024": 0.267,
+      "core_commute_2024": 0.268,
+      "shock_category": "rail_river_bridge_plus_metro_spillover"
+    },
+    {
+      "fips": "24035",
+      "county_name": "Queen Anne's County, MD",
+      "nearest_metro": "Washington-Baltimore",
+      "dist_to_metro_core_mi": 65.0,
+      "ba_plus_1970": 0.078,
+      "ba_plus_2024": 0.391,
+      "ba_gain_1970_2024": 0.313,
+      "core_commute_2024": 0.412,
+      "shock_category": "new_river_bay_bridge"
+    },
+    {
+      "fips": "51179",
+      "county_name": "Stafford / King George County, VA",
+      "nearest_metro": "Washington, DC",
+      "dist_to_metro_core_mi": 68.0,
+      "ba_plus_1970": 0.095,
+      "ba_plus_2024": 0.341,
+      "ba_gain_1970_2024": 0.246,
+      "core_commute_2024": 0.289,
+      "shock_category": "river_bridge_plus_defense_anchor"
+    }
+  ],
+  "lewis_injected_shock_counterfactuals_50yr": {
+    "lewis_baseline": {
+      "ba_2074_h50": 0.1478,
+      "ba_gain_50yr_pp": -0.52,
+      "eys_2074_h50": 12.806,
+      "reaches_floor_d_rural_90th": false,
+      "reaches_floor_a_urban_parity": false
+    },
+    "shock_river_bridge_plus_commute": {
+      "ba_2074_h50": 0.2296,
+      "ba_gain_50yr_pp": 7.66,
+      "eys_2074_h50": 13.188,
+      "reaches_floor_d_rural_90th": false,
+      "reaches_floor_a_urban_parity": false
+    },
+    "shock_industrial_anchor_toyota_scale": {
+      "ba_2074_h50": 0.2242,
+      "ba_gain_50yr_pp": 7.12,
+      "eys_2074_h50": 13.159,
+      "reaches_floor_d_rural_90th": false,
+      "reaches_floor_a_urban_parity": false
+    },
+    "shock_university_or_defense_anchor": {
+      "ba_2074_h50": 0.2755,
+      "ba_gain_50yr_pp": 12.25,
+      "eys_2074_h50": 13.395,
+      "reaches_floor_d_rural_90th": false,
+      "reaches_floor_a_urban_parity": false
+    },
+    "shock_sunbelt_metro_spillover": {
+      "ba_2074_h50": 0.3647,
+      "ba_gain_50yr_pp": 21.17,
+      "eys_2074_h50": 13.821,
+      "reaches_floor_d_rural_90th": true,
+      "reaches_floor_a_urban_parity": false
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "baseline_erosion": {
+    "year_2024_total_pp": 5498.35,
+    "year_2074_total_pp": 2864.77,
+    "year_2074_funding_gap_pct": 0.5712,
+    "year_2074_consolidation_hazard": 1.0,
+    "year_2074_parent_outmig_mult": 1.3959,
+    "year_2074_hb44_veto_prob": 0.8676
+  },
+  "cpi_indexed_seek": {
+    "year_2024_total_pp": 5498.35,
+    "year_2074_total_pp": 5498.35,
+    "year_2074_funding_gap_pct": 0.1771,
+    "year_2074_consolidation_hazard": 0.9163,
+    "year_2074_parent_outmig_mult": 1.1187,
+    "year_2074_hb44_veto_prob": 0.0
+  },
+  "rural_equalization_reform": {
+    "year_2024_total_pp": 6960.0,
+    "year_2074_total_pp": 6960.0,
+    "year_2074_funding_gap_pct": 0.0,
+    "year_2074_consolidation_hazard": 0.0989,
+    "year_2074_parent_outmig_mult": 1.0,
+    "year_2074_hb44_veto_prob": 0.0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "total_population": 13080.000000000004,
+  "adult_25_plus_population": 9100.000000000002,
+  "youth_0_24_population": 3980.000000000002,
+  "adult_25_plus_edu_shares": {
+    "less_than_hs": 0.186,
+    "hs_diploma": 0.428,
+    "some_college_assoc": 0.233,
+    "bachelors": 0.105,
+    "graduate": 0.048
+  },
+  "ba_plus_share_25_plus": 0.153,
+  "expected_years_schooling_25_plus": 12.7095,
+  "convergence": {
+    "iterations": 8,
+    "l1_age": 6.934897101018578e-12,
+    "l1_sex": 8.185452315956354e-12,
+    "l1_edu_25_plus": 4.547473508864641e-12,
+    "l1_migration": 1.7053025658242404e-13,
+    "max_l1_error": 8.185452315956354e-12
+  }
+}

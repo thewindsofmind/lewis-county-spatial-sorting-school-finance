@@ -1,0 +1,54 @@
+{
+  "floor_a": {
+    "name": "Floor A: Diversified Cities (250k-999k, Top-10)",
+    "ba_2010": 0.541,
+    "ba_2024": 0.577,
+    "eys_2024": 15.087,
+    "ba_2074_h50": 0.6485,
+    "ba_2124_h100": 0.6711,
+    "ba_2224_h200": 0.6793,
+    "asymptotic_ba_cap": 0.68,
+    "fitted_logistic_r": 0.026,
+    "fitted_inflection_year": 1957.73
+  },
+  "floor_b": {
+    "name": "Floor B: Sensitivity Cities (50k-999k, Top-10)",
+    "ba_2010": 0.7501,
+    "ba_2024": 0.772,
+    "eys_2024": 16.292,
+    "ba_2074_h50": 0.8161,
+    "ba_2124_h100": 0.8319,
+    "ba_2224_h200": 0.8391,
+    "asymptotic_ba_cap": 0.84,
+    "fitted_logistic_r": 0.022,
+    "fitted_inflection_year": 1913.57
+  },
+  "floor_c": {
+    "name": "Floor C: Mid-Size Metros (500k-999k CBSA, Top-10)",
+    "ba_2010": 0.4713,
+    "ba_2024": 0.502,
+    "eys_2024": 14.684,
+    "ba_2074_h50": 0.5667,
+    "ba_2124_h100": 0.5896,
+    "ba_2224_h200": 0.599,
+    "asymptotic_ba_cap": 0.6,
+    "fitted_logistic_r": 0.024,
+    "fitted_inflection_year": 1955.93
+  },
+  "floor_d": {
+    "name": "Floor D: Rural Upper Decile (Non-Metro 90th Pct)",
+    "ba_2010": 0.2878,
+    "ba_2024": 0.308,
+    "eys_2024": 13.629,
+    "ba_2074_h50": 0.3586,
+    "ba_2124_h100": 0.3829,
+    "ba_2224_h200": 0.3973,
+    "asymptotic_ba_cap": 0.4,
+    "fitted_logistic_r": 0.019,
+    "fitted_inflection_year": 1960.4
+  },
+  "floor_b_distortion_pp_2024": 19.5,
+  "floor_c_scale_discount_pp_2024": 7.5,
+  "lewis_gap_to_floor_a_pp_2024": 42.4,
+  "lewis_gap_to_floor_d_pp_2024": 15.5
+}

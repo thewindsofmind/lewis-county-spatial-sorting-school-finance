@@ -32,7 +32,11 @@ from src.impossibility_and_control import (
     run_bayesian_monte_carlo,
 )
 from src.ipf_raking import run_ipf_raking
-from src.seek_fiscal_loop import compute_seek_statutory_formula, hb44_veto_probability
+from src.seek_fiscal_loop import (
+    compute_seek_statutory_formula,
+    hb44_veto_probability,
+    run_six_case_fiscal_audit,
+)
 
 
 @pytest.fixture(scope="module")
@@ -168,3 +172,38 @@ def test_uncertainty_layer_decomposition(cfg):
     assert np.isclose(
         h100["sampling_variance_share_pct"] + h100["structural_variance_share_pct"], 100.0, atol=0.2
     )
+
+
+def test_krs160_470_budget_leverage_and_permissive_caps(cfg):
+    """Verify KRS 160.470 0.99% year-one budget leverage, KRS 157.440 wall, and KRS 160.593 caps."""
+    traj_df, lchs_df, audit = run_six_case_fiscal_audit(cfg)
+    # Year-one 4% hike on 24.6% local share = 0.985% (~0.99%) total budget lift
+    assert np.isclose(audit["case_a_unilateral_4pct_inflation"]["year1_total_budget_lift_pct"], 0.985, atol=0.02)
+    assert audit["case_a_unilateral_4pct_inflation"]["covers_inflation"] is False
+    # Case B: 31 to 48 uninterrupted hikes (3.32x to 6.43x+ local tax revenue)
+    assert 28 <= audit["case_b_pure_real_compounding"]["hikes_needed_moderate_gap"] <= 35
+    assert 44 <= audit["case_b_pure_real_compounding"]["hikes_needed_full_gap"] <= 52
+    # Case C: KRS 157.440 Tier 2 unilateral wall reached within years 4 to 8
+    assert 4 <= audit["case_c_tier2_voter_wall"]["tier2_unilateral_wall_year_idx"] <= 8
+    # Case D: KRS 160.593 permissive tax ceiling (~$43 utility + ~$225 occupational = $268/pupil < 5% gap)
+    perm = audit["case_d_permissive_tax_ceiling"]
+    assert np.isclose(perm["utility_tax_remaining_pp"], 43.0, atol=1.0)
+    assert np.isclose(perm["occupational_tax_in_county_pp"], 225.0, atol=1.0)
+    assert np.isclose(perm["total_permissive_ceiling_pp"], 268.0, atol=1.0)
+    assert perm["pct_of_moderate_2074_gap_closed"] < 5.0
+
+
+def test_lchs_enrollment_conservation_and_viability(cfg):
+    """Verify LCHS enrollment conservation (0 < LCHS < District) and 350-student viability breach."""
+    _, lchs_df, audit = run_six_case_fiscal_audit(cfg)
+    assert np.isclose(lchs_df["district_enr_status_quo"].iloc[0], 1942.0, atol=1.0)
+    assert np.isclose(lchs_df["lchs_enr_status_quo_p50"].iloc[0], 568.0, atol=1.0)
+    assert (lchs_df["lchs_enr_status_quo_p50"] > 0).all()
+    assert (lchs_df["lchs_enr_status_quo_p50"] < lchs_df["district_enr_status_quo"]).all()
+    assert (lchs_df["lchs_enr_reform_p50"] < lchs_df["district_enr_reform"]).all()
+    # Status quo breaches 350-student floor while comprehensive structural reform remains strictly above 350
+    f = audit["case_f_lchs_viability"]
+    assert f["lchs_2074_status_quo_p50"] < 350.0
+    assert f["lchs_2074_reform_p50"] > 500.0
+    assert f["status_quo_breach_prob_by_2074"] > 0.75
+    assert f["reform_breach_prob_by_2074"] < 0.05

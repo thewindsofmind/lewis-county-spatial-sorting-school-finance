@@ -6,7 +6,7 @@
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests: 9/9 Invariants Passing](https://img.shields.io/badge/tests-9%2F9%20passing-brightgreen.svg)](tests/test_invariants.py)
+[![Tests: 11/11 Invariants Passing](https://img.shields.io/badge/tests-11%2F11%20passing-brightgreen.svg)](tests/test_invariants.py)
 
 ---
 
@@ -80,6 +80,20 @@ Across all 3,143 U.S. counties, **694 rural counties** lay 60–90 miles from a 
 
 ---
 
+### 7. Statutory Local Tax Limits & Single High School (LCHS) Viability (Cases A–F)
+Grounded in FY 2026–2027 Kentucky statutes ($4,636 SEEK base; Lewis County $7,294/pupil state SEEK [75.4%], $2,383/pupil local [24.6%], $9,677/pupil total on 51.2¢ real estate rate; 1,942 district students; 568 Lewis County High School [LCHS] grades 9–12 students vs. 350-student comprehensive viability floor), six explicit fiscal cases prove why **incremental local tax tweaks are mathematically blocked** and why **major state SEEK reform paired with regional workforce and connectivity investments** is required to prevent permanent agrarian stagnation and preserve Lewis County's sole remaining high school:
+
+| Fiscal Case | Statutory Anchor | Key Quantitative Finding (2024–2074) |
+|---|---|---|
+| **Case A:** Unilateral 4% Hikes Under Inflation | KRS 160.470 | Max 4.0% local hike yields only **0.99%** year-1 total budget lift, failing to cover 2.5%–3.7% operating inflation; real revenue collapses to **$5,265/pupil** by 2074. |
+| **Case B:** Pure Real-Dollar Compounding | CPI-Indexed SEEK + 4% Local | Requires **31–48 uninterrupted annual 4.0% local hikes** (**3.37x–6.57x** local revenue) to close the 2074 funding gap. |
+| **Case C:** Statutory Tier 2 Voter-Approval Wall | KRS 157.440 & HB 44 | Unilateral school-board taxing authority expires in **Year 6 (2030)**, forcing **11–28 mandatory HB 44 recall elections** (every 1.6–4.0 yrs) plus property-value capitalization drag above a 2.0% effective tax rate. |
+| **Case D:** Permissive Tax Ceiling Audit | KRS 160.593 / 160.613 / 160.607 / 160.605 | Remaining 0.5% utility tax (**$43/pupil**) + max 0.5% in-county occupational tax (**$225/pupil**, excluding out-commuters) = **$268/pupil** (**4.8%**, <5% of moderate 2074 deficit). |
+| **Case E:** State SEEK Overhaul Counterfactual | KRS 157.360 Overhaul | Closing the 2074 shortfall with **0% local property tax hikes** requires a **+76.4% to +177.2%** state SEEK lift plus CPI indexing. |
+| **Case F:** LCHS Single High School Viability | 350-Student Viability Floor | Under status quo, LCHS contracts from 568 to **317 students**, breaching 350 around **2064 (81.1% probability by 2074)** as fixed per-pupil overhead surges from **$5,546 to $9,927/student**. Comprehensive structural reform stabilizes LCHS at **591 students (0.0% breach)**. |
+
+---
+
 ## Epistemic Accuracy, Hindcast Validation, and Uncertainty Quantification
 
 Rather than issuing uncalibrated multi-decade confidence claims, this study partitions every output into **three explicit epistemic tiers** and validates medium-horizon predictive accuracy via strict temporal holdout hindcasts (`src/historical_hindcast.py`) across all **1,993 U.S. non-metropolitan counties** (5,000 posterior predictive draws per window, zero leakage from post-cutoff ACS or IRS releases):
@@ -121,8 +135,9 @@ All federal and state sources are audited by `src/data_ingest.py` (`python -m sr
 |:---:|:---:|
 | ![Figure 5](figures/fig5_historical_3143_county_audit.png) | ![Figure 6](figures/fig6_policy_comparison_matrix.png) |
 
-### Out-of-Sample Historical Hindcast & Coverage Calibration
-![Figure 7](figures/fig7_historical_hindcast_calibration.png)
+| Out-of-Sample Hindcast & Coverage Calibration | Statutory Local Tax Limits & LCHS Viability |
+|:---:|:---:|
+| ![Figure 7](figures/fig7_historical_hindcast_calibration.png) | ![Figure 8](figures/fig8_local_tax_limits_and_lchs_viability.png) |
 
 ---
 

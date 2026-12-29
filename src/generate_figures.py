@@ -464,8 +464,103 @@ def fig7_historical_hindcast_calibration(cfg: dict) -> Path:
     return out
 
 
+def fig8_local_tax_limits_and_lchs_viability(cfg: dict) -> Path:
+    """Figure 8: Six-case local tax limits (Cases A-E) and LCHS 350-student viability floor (Case F)."""
+    traj = pd.read_csv(OUTPUTS_DIR / "six_case_fiscal_trajectories.csv")
+    lchs = pd.read_csv(OUTPUTS_DIR / "lchs_viability_trajectories.csv")
+    with open(OUTPUTS_DIR / "six_case_fiscal_audit.json", "r", encoding="utf-8") as fh:
+        audit = json.load(fh)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 5.2))
+
+    # Panel A: Per-pupil real revenue trajectories across Cases A-E vs. Required School Funding
+    ax1.plot(traj["year"], traj["required_real_pp"], color=OKABE["black"], ls="--", lw=2.0, label="Required Real School Funding")
+    ax1.plot(traj["year"], traj["case_e_real_pp"], color=OKABE["green"], lw=2.3, label="Case E: State SEEK Overhaul (0% Local Hike)")
+    ax1.plot(traj["year"], traj["case_b_real_pp"], color=OKABE["purple"], ls="-.", lw=1.9, label="Case B: Pure Real 4% Compounding")
+    ax1.plot(traj["year"], traj["case_c_real_pp"], color=OKABE["orange"], lw=2.1, label="Case C: Tier 2 Wall & HB 44 Recalls")
+    ax1.plot(traj["year"], traj["case_d_real_pp"], color=OKABE["skyblue"], ls=":", lw=2.2, label="Case D: Permissive Ceiling (+$268/pupil)")
+    ax1.fill_between(traj["year"], traj["case_a_real_high_inf_pp"], traj["case_a_real_low_inf_pp"], color=OKABE["vermillion"], alpha=0.16)
+    ax1.plot(traj["year"], traj["case_a_real_pp"], color=OKABE["vermillion"], lw=2.3, label="Case A: Unilateral 4% Under Inflation")
+
+    wall_yr = audit["case_c_tier2_voter_wall"]["tier2_unilateral_wall_calendar_year"]
+    ax1.axvline(wall_yr, color=OKABE["orange"], ls=":", lw=1.5)
+    ax1.annotate(
+        f"KRS 157.440 Tier 2\nUnilateral Wall ({wall_yr})",
+        xy=(wall_yr, 11800),
+        xytext=(wall_yr + 6, 13400),
+        fontsize=7.6,
+        fontweight="bold",
+        color=OKABE["orange"],
+        arrowprops=dict(arrowstyle="->", color=OKABE["orange"], lw=1.0),
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=OKABE["orange"], alpha=0.94),
+    )
+
+    ax1.annotate(
+        f"KRS 160.593 Permissive Cap\n(+$268/pupil; <5% of gap)",
+        xy=(2064, float(traj.loc[traj["year"] == 2064, "case_d_real_pp"].iloc[0])),
+        xytext=(2042, 4200),
+        fontsize=7.6,
+        color=OKABE["blue"],
+        fontweight="bold",
+        arrowprops=dict(arrowstyle="->", color=OKABE["blue"], lw=0.9),
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=OKABE["skyblue"], alpha=0.92),
+    )
+
+    ax1.set_title("A. Real Per-Pupil Revenue Limits (Cases A–E, 2024$)")
+    ax1.set_xlabel("Year")
+    ax1.set_ylabel("Real Revenue per Pupil (2024 Dollars)")
+    ax1.set_xlim(2024, 2074)
+    ax1.set_ylim(2500, 21500)
+    ax1.legend(loc="upper left", fontsize=7.2, frameon=True, facecolor="white", framealpha=0.94)
+
+    # Panel B: LCHS Grades 9-12 Enrollment & Fixed Per-Pupil Overhead (Case F)
+    ax2.fill_between(lchs["year"], lchs["lchs_enr_status_quo_p05"], lchs["lchs_enr_status_quo_p95"], color=OKABE["vermillion"], alpha=0.18)
+    ax2.plot(lchs["year"], lchs["lchs_enr_status_quo_p50"], color=OKABE["vermillion"], lw=2.4, label="LCHS Enrollment — Status Quo (p50 & 90% CI)")
+    ax2.fill_between(lchs["year"], lchs["lchs_enr_reform_p05"], lchs["lchs_enr_reform_p95"], color=OKABE["green"], alpha=0.16)
+    ax2.plot(lchs["year"], lchs["lchs_enr_reform_p50"], color=OKABE["green"], lw=2.3, label="LCHS Enrollment — Comprehensive Reform")
+    ax2.axhline(350.0, color=OKABE["black"], ls="--", lw=1.7, label="350-Student Comprehensive HS Viability Floor")
+
+    breach_yr = audit["case_f_lchs_viability"]["status_quo_median_breach_year"]
+    breach_p = audit["case_f_lchs_viability"]["status_quo_breach_prob_by_2074"] * 100.0
+    if breach_yr is not None:
+        ax2.scatter([breach_yr], [350.0], color=OKABE["vermillion"], s=65, zorder=6, edgecolor="black", lw=0.7)
+        ax2.annotate(
+            f"Breach ~{breach_yr}\n({breach_p:.0f}% prob. by 2074)",
+            xy=(breach_yr, 350.0),
+            xytext=(breach_yr - 22, 245.0),
+            fontsize=7.8,
+            fontweight="bold",
+            color=OKABE["vermillion"],
+            arrowprops=dict(arrowstyle="->", color=OKABE["vermillion"], lw=1.0),
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=OKABE["vermillion"], alpha=0.92),
+        )
+
+    ax2_twin = ax2.twinx()
+    ax2_twin.plot(lchs["year"], lchs["lchs_fixed_overhead_pp_sq"], color=OKABE["blue"], ls="-.", lw=1.9, label="Fixed Overhead/Pupil — Status Quo ($)")
+    ax2_twin.spines["top"].set_visible(False)
+    ax2_twin.set_ylabel("Fixed LCHS Overhead per Student (2024$)", color=OKABE["blue"])
+    ax2_twin.tick_params(axis="y", labelcolor=OKABE["blue"])
+    ax2_twin.set_ylim(4500, 12500)
+
+    ax2.set_title("B. Lewis County High School Viability Floor (Case F)")
+    ax2.set_xlabel("Year")
+    ax2.set_ylabel("LCHS Grades 9–12 Enrollment (Students)")
+    ax2.set_xlim(2024, 2074)
+    ax2.set_ylim(180, 760)
+    lines1, labels1 = ax2.get_legend_handles_labels()
+    lines2, labels2 = ax2_twin.get_legend_handles_labels()
+    ax2.legend(lines1 + lines2, labels1 + labels2, loc="upper left", fontsize=7.2, frameon=True, facecolor="white", framealpha=0.94)
+
+    fig.suptitle("Figure 8. Statutory Local Tax Limits (KRS 160.470 / 157.440 / 160.593) and LCHS Viability", y=1.02, fontweight="bold")
+    fig.tight_layout()
+    out = FIGURES_DIR / "fig8_local_tax_limits_and_lchs_viability.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 def generate_all_figures() -> list[Path]:
-    """Generate all 7 publication-grade 300-DPI figures."""
+    """Generate all 8 publication-grade 300-DPI figures."""
     ensure_dirs()
     cfg = load_config()
     outputs = [
@@ -476,6 +571,7 @@ def generate_all_figures() -> list[Path]:
         fig5_historical_3143_county_audit(cfg),
         fig6_policy_comparison_matrix(cfg),
         fig7_historical_hindcast_calibration(cfg),
+        fig8_local_tax_limits_and_lchs_viability(cfg),
     ]
     for p in outputs:
         logger.info("Generated figure -> %s", p.name)

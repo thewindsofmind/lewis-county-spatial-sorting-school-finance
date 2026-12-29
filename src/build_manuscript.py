@@ -38,6 +38,8 @@ def _load_all_results() -> dict:
         imp = json.load(fh)
     with open(DATA_PROCESSED_DIR / "historical_hindcast_summary.json", "r", encoding="utf-8") as fh:
         hind = json.load(fh)
+    with open(OUTPUTS_DIR / "six_case_fiscal_audit.json", "r", encoding="utf-8") as fh:
+        six = json.load(fh)
     policy_df = pd.read_csv(OUTPUTS_DIR / "policy_comparison_matrix.csv")
     return {
         "ipf": ipf,
@@ -48,6 +50,7 @@ def _load_all_results() -> dict:
         "hist": hist,
         "imp": imp,
         "hind": hind,
+        "six": six,
         "policy_df": policy_df,
     }
 
@@ -65,6 +68,7 @@ def write_latex_manuscript(cfg: dict, res: dict) -> Path:
     uq = imp["uncertainty_decomposition"]["horizons"]
     h14 = res["hind"]["windows"]["window_1990_2010_to_2024"]
     h24 = res["hind"]["windows"]["window_1980_2000_to_2024"]
+    six = res["six"]
 
     policy_rows = []
     for r in res["policy_df"].itertuples(index=False):
@@ -113,6 +117,23 @@ Rather than issuing uncalibrated multi-decade confidence claims, we organize all
   \item \textbf{{Tier 3 (50-to-200-Year Conditional Dynamical Stress Tests):}} Reported strictly as Bayesian posterior predictive credible envelopes (p05--p95) and conditional non-convergence probability mass under stationary sorting dynamics, with zero frequentist confidence-level claims. Variance partitioning confirms that Layer 1 survey sampling error (ACS 5-yr 90\% MOE $\pm 1.60$ pp; IRS SOI flow CV 8.5\%) accounts for {uq['h0']['sampling_variance_share_pct']:.1f}\% of variance at $t=0$ and {uq['h10']['sampling_variance_share_pct']:.1f}\% at $t=10$, whereas Layer 2 structural and stochastic transition uncertainty dominates at $t=50$ ({uq['h50']['structural_variance_share_pct']:.1f}\%) and $t=100$ ({uq['h100']['structural_variance_share_pct']:.1f}\%).
 \end{{itemize}}
 
+\section{{Statutory Local Tax Limits and Single High School Viability (Cases A--F)}}
+Using FY 2026--2027 Kentucky statutory parameters (\$4,636 SEEK base; Lewis County \$7,294/pupil state SEEK [75.4\%], \$2,383/pupil local [24.6\%], \$9,677/pupil total on a 51.2\textcent{{}} real estate rate; 1,942 district students; 568 Lewis County High School [LCHS] students in grades 9--12 vs.\ a 350-student comprehensive viability floor), six explicit fiscal cases prove why incremental local tax tweaks fail:
+\begin{{itemize}}
+  \item \textbf{{Case A (Unilateral 4\% Hikes Under Inflation, KRS 160.470):}} A maximum 4.0\% local tax hike yields only a \textbf{{{six['case_a_unilateral_4pct_inflation']['year1_total_budget_lift_pct']:.2f}\%}} total budget lift in year one, failing to cover 2.5\%--3.7\% annual operating inflation and eroding real total funding to \${six['case_a_unilateral_4pct_inflation']['real_rev_2074_mid_inf_pp']:,.0f}/pupil by 2074.
+  \item \textbf{{Case B (Pure Real-Dollar Compounding):}} Even if state SEEK tracks CPI, closing the 2074 shortfall via local levies requires \textbf{{{six['case_b_pure_real_compounding']['hikes_needed_moderate_gap']}--{six['case_b_pure_real_compounding']['hikes_needed_full_gap']} uninterrupted 4.0\% annual hikes}} ({six['case_b_pure_real_compounding']['local_rev_multiple_moderate']:.2f}$\times$--{six['case_b_pure_real_compounding']['local_rev_multiple_full']:.2f}$\times$ local revenue).
+  \item \textbf{{Case C (Statutory Tier 2 Voter-Approval Wall, KRS 157.440):}} Unilateral school-board taxing authority expires in \textbf{{Year {six['case_c_tier2_voter_wall']['tier2_unilateral_wall_year_idx']} ({six['case_c_tier2_voter_wall']['tier2_unilateral_wall_calendar_year']})}}, triggering \textbf{{{six['case_c_tier2_voter_wall']['mandatory_hb44_elections_50yr_range'][0]}--{six['case_c_tier2_voter_wall']['mandatory_hb44_elections_50yr_range'][1]} mandatory HB 44 recall elections}} (every 1.6--4.0 years) plus property-value capitalization drag above a 2.0\% effective tax rate.
+  \item \textbf{{Case D (Permissive Tax Ceiling Audit, KRS 160.593):}} Exhausting the remaining 0.5\% utility gross receipts tax (\${six['case_d_permissive_tax_ceiling']['utility_tax_remaining_pp']:.0f}/pupil, KRS 160.613) and enacting the maximum 0.5\% in-county occupational license tax (\${six['case_d_permissive_tax_ceiling']['occupational_tax_in_county_pp']:.0f}/pupil after excluding out-commuters, KRS 160.607/160.605) yields only \textbf{{\${six['case_d_permissive_tax_ceiling']['total_permissive_ceiling_pp']:.0f}/pupil}}, closing \textbf{{{six['case_d_permissive_tax_ceiling']['pct_of_moderate_2074_gap_closed']:.1f}\%}} ($<5\%$) of the moderate 2074 deficit.
+  \item \textbf{{Case E (State SEEK Overhaul Counterfactual):}} Closing the 2074 shortfall with zero local property tax hikes requires a \textbf{{+{six['case_e_state_seek_overhaul']['state_seek_lift_moderate_pct']:.1f}\% to +{six['case_e_state_seek_overhaul']['state_seek_lift_full_pct']:.1f}\%}} state SEEK lift plus CPI indexing.
+  \item \textbf{{Case F (Single High School Viability \& Agrarian Lock-In):}} Under status quo, LCHS grades 9--12 enrollment contracts from 568 to \textbf{{{six['case_f_lchs_viability']['lchs_2074_status_quo_p50']:.0f} students}} by 2074, breaching the 350-student viability floor around \textbf{{{six['case_f_lchs_viability']['status_quo_median_breach_year']}}} ({six['case_f_lchs_viability']['status_quo_breach_prob_by_2074']*100:.1f}\% probability) as fixed per-pupil overhead surges from \${six['case_f_lchs_viability']['fixed_overhead_pp_2024']:,.0f} to \${six['case_f_lchs_viability']['fixed_overhead_pp_2074_sq']:,.0f}. Comprehensive structural reform stabilizes LCHS at \textbf{{{six['case_f_lchs_viability']['lchs_2074_reform_p50']:.0f} students}} (0.0\% breach probability).
+\end{{itemize}}
+
+\begin{{figure}}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{{../figures/fig8_local_tax_limits_and_lchs_viability.png}}
+\caption{{Six-case statutory local tax limits (Cases A--E) and Lewis County High School 350-student viability floor (Case F).}}
+\end{{figure}}
+
 \section{{Public-Policy Comparison Matrix}}
 \begin{{table}}[h!]
 \centering
@@ -159,6 +180,7 @@ def write_policy_brief(cfg: dict, res: dict) -> Path:
     uq = imp["uncertainty_decomposition"]["horizons"]
     h14 = res["hind"]["windows"]["window_1990_2010_to_2024"]
     h24 = res["hind"]["windows"]["window_1980_2000_to_2024"]
+    six = res["six"]
 
     md_rows = []
     for r in res["policy_df"].itertuples(index=False):
@@ -189,6 +211,18 @@ All findings are organized into three explicit epistemic tiers rather than uncal
 | **Tier 1: Exact Mathematical & Accounting Identities** | Base-year raking & operator structure | IPF $\\max L_1 = {res['ipf']['convergence']['max_l1_error']:.2e}$; baseline $\\rho = {eq['spectral_radius']:.5f}$; stationary ceiling $s_{{\\text{{eq}}}} = {eq['s_eq_numerical_t300']*100:.1f}\\%$; Shapley residual $= {shap['additivity_residual']:.2e}$. |
 | **Tier 2: Cohort-Momentum Projections** | 10–25 years (strict out-of-sample hindcast across $N={h14['n_nonmetro_counties']:,}$ non-metro counties) | 14-yr holdout (1990–2010 $\\rightarrow$ 2024): MAE = **{h14['mae_pp']:.2f} pp**, RMSE = **{h14['rmse_pp']:.2f} pp**, empirical 50/90/95% coverage = **{h14['empirical_coverage_50']*100:.1f}% / {h14['empirical_coverage_90']*100:.1f}% / {h14['empirical_coverage_95']*100:.1f}%** (Lewis error `{h14['lewis_county_21135']['error_pp']:+.2f} pp`). 24-yr holdout (1980–2000 $\\rightarrow$ 2024): MAE = **{h24['mae_pp']:.2f} pp**, RMSE = **{h24['rmse_pp']:.2f} pp**, empirical coverage = **{h24['empirical_coverage_50']*100:.1f}% / {h24['empirical_coverage_90']*100:.1f}% / {h24['empirical_coverage_95']*100:.1f}%** (Lewis error `{h24['lewis_county_21135']['error_pp']:+.2f} pp`). |
 | **Tier 3: Conditional Dynamical Stress Tests** | 50–200 years (distance from urban parity under stationary sorting) | Reported strictly as Bayesian posterior predictive credible envelopes (p05–p95) and conditional non-convergence probability mass—never frequentist confidence levels. Layer 1 survey sampling error (ACS 90% MOE $\\pm 1.60$ pp; IRS CV 8.5%) represents {uq['h0']['sampling_variance_share_pct']:.1f}% of variance at $t=0$ and {uq['h10']['sampling_variance_share_pct']:.1f}% at $t=10$, while Layer 2 structural transition uncertainty dominates at $t=50$ ({uq['h50']['structural_variance_share_pct']:.1f}%) and $t=100$ ({uq['h100']['structural_variance_share_pct']:.1f}%). |
+
+## Statutory Local Tax Limits & Single High School Viability (Cases A–F)
+Grounded in FY 2026–2027 Kentucky statutes ($4,636 SEEK base; Lewis County $7,294/pupil state SEEK [75.4%], $2,383/pupil local [24.6%], $9,677/pupil total on 51.2¢ real estate rate; 1,942 district students; 568 LCHS grades 9–12 students vs. 350-student viability floor), six explicit fiscal cases demonstrate why incremental local tax tweaks cannot prevent permanent agrarian stagnation or preserve Lewis County's sole remaining high school:
+
+| Fiscal Case | Statutory Anchor | Quantitative Outcome (2024–2074) |
+|---|---|---|
+| **Case A:** Unilateral 4% Hikes Under Inflation | KRS 160.470 | Year-1 total budget lift = **{six['case_a_unilateral_4pct_inflation']['year1_total_budget_lift_pct']:.2f}%**, failing to cover 2.5%–3.7% operating inflation; real revenue falls to **${six['case_a_unilateral_4pct_inflation']['real_rev_2074_mid_inf_pp']:,.0f}/pupil** by 2074. |
+| **Case B:** Pure Real-Dollar Compounding | CPI-Indexed SEEK + 4% Local | Requires **{six['case_b_pure_real_compounding']['hikes_needed_moderate_gap']}–{six['case_b_pure_real_compounding']['hikes_needed_full_gap']} uninterrupted annual 4.0% local hikes** ({six['case_b_pure_real_compounding']['local_rev_multiple_moderate']:.2f}x–{six['case_b_pure_real_compounding']['local_rev_multiple_full']:.2f}x local tax revenue). |
+| **Case C:** Statutory Tier 2 Voter-Approval Wall | KRS 157.440 & HB 44 | Unilateral board authority expires in **Year {six['case_c_tier2_voter_wall']['tier2_unilateral_wall_year_idx']} ({six['case_c_tier2_voter_wall']['tier2_unilateral_wall_calendar_year']})**, forcing **{six['case_c_tier2_voter_wall']['mandatory_hb44_elections_50yr_range'][0]}–{six['case_c_tier2_voter_wall']['mandatory_hb44_elections_50yr_range'][1]} HB 44 recall elections** (every 1.6–4.0 yrs) plus property-value capitalization drag above a 2.0% tax rate. |
+| **Case D:** Permissive Tax Ceiling Audit | KRS 160.593 / 160.613 / 160.607 / 160.605 | Remaining 0.5% utility tax (**${six['case_d_permissive_tax_ceiling']['utility_tax_remaining_pp']:.0f}/pupil**) + max 0.5% in-county occupational tax (**${six['case_d_permissive_tax_ceiling']['occupational_tax_in_county_pp']:.0f}/pupil**, excluding out-commuters) = **${six['case_d_permissive_tax_ceiling']['total_permissive_ceiling_pp']:.0f}/pupil** (**{six['case_d_permissive_tax_ceiling']['pct_of_moderate_2074_gap_closed']:.1f}%**, <5% of 2074 deficit). |
+| **Case E:** State SEEK Overhaul Counterfactual | KRS 157.360 Overhaul | Closing the 2074 deficit with **0% local tax hikes** requires a **+{six['case_e_state_seek_overhaul']['state_seek_lift_moderate_pct']:.1f}% to +{six['case_e_state_seek_overhaul']['state_seek_lift_full_pct']:.1f}%** state SEEK lift plus CPI indexing. |
+| **Case F:** LCHS Single High School Viability | 350-Student Viability Floor | Under status quo, LCHS contracts from 568 to **{six['case_f_lchs_viability']['lchs_2074_status_quo_p50']:.0f} students**, breaching 350 around **{six['case_f_lchs_viability']['status_quo_median_breach_year']} ({six['case_f_lchs_viability']['status_quo_breach_prob_by_2074']*100:.1f}% prob.)** as fixed overhead jumps from ${six['case_f_lchs_viability']['fixed_overhead_pp_2024']:,.0f} to ${six['case_f_lchs_viability']['fixed_overhead_pp_2074_sq']:,.0f}/student. Structural reform stabilizes LCHS at **{six['case_f_lchs_viability']['lchs_2074_reform_p50']:.0f} students (0.0% breach)**. |
 
 ## Structured Public-Policy Comparison Matrix (2074 Horizon)
 
@@ -228,6 +262,7 @@ def build_pdf_reportlab(cfg: dict, res: dict, pdf_path: Path) -> Path:
     uq = imp["uncertainty_decomposition"]["horizons"]
     h14 = res["hind"]["windows"]["window_1990_2010_to_2024"]
     h24 = res["hind"]["windows"]["window_1980_2000_to_2024"]
+    six = res["six"]
 
     story = [
         Paragraph(cfg["study"]["title"], title_style),
@@ -356,9 +391,29 @@ def build_pdf_reportlab(cfg: dict, res: dict, pdf_path: Path) -> Path:
         ])
     )
     story.append(KeepTogether([Paragraph("6. Structured Public-Policy Comparison Matrix (2074 Horizon)", h1_style), tbl]))
-    story.append(Spacer(1, 0.15 * inch))
+    story.append(Spacer(1, 0.12 * inch))
+    story.append(KeepTogether([
+        Paragraph("7. Statutory Local Tax Limits & Single High School Viability (Cases A-F)", h1_style),
+        Paragraph(
+            f"Grounded in FY 2026-2027 Kentucky statutes ($4,636 SEEK base; $7,294/pupil state SEEK [75.4%], $2,383/pupil local "
+            f"[24.6%], $9,677/pupil total on 51.2c real estate rate; 1,942 district students; 568 LCHS grades 9-12 students vs. "
+            f"350-student viability floor): <b>Case A (KRS 160.470)</b> max 4% local hike yields only {six['case_a_unilateral_4pct_inflation']['year1_total_budget_lift_pct']:.2f}% "
+            f"year-1 total budget lift, failing to cover 2.5%-3.7% inflation; <b>Case B</b> requires {six['case_b_pure_real_compounding']['hikes_needed_moderate_gap']}-{six['case_b_pure_real_compounding']['hikes_needed_full_gap']} "
+            f"uninterrupted 4% real hikes ({six['case_b_pure_real_compounding']['local_rev_multiple_moderate']:.2f}x-{six['case_b_pure_real_compounding']['local_rev_multiple_full']:.2f}x local revenue); "
+            f"<b>Case C (KRS 157.440)</b> hits the Tier 2 unilateral wall in Year {six['case_c_tier2_voter_wall']['tier2_unilateral_wall_year_idx']} ({six['case_c_tier2_voter_wall']['tier2_unilateral_wall_calendar_year']}), "
+            f"forcing {six['case_c_tier2_voter_wall']['mandatory_hb44_elections_50yr_range'][0]}-{six['case_c_tier2_voter_wall']['mandatory_hb44_elections_50yr_range'][1]} HB 44 recall elections "
+            f"(every 1.6-4.0 yrs) plus capitalization drag above 2.0%; <b>Case D (KRS 160.593)</b> utility (${six['case_d_permissive_tax_ceiling']['utility_tax_remaining_pp']:.0f}/pupil) "
+            f"plus in-county occupational tax (${six['case_d_permissive_tax_ceiling']['occupational_tax_in_county_pp']:.0f}/pupil) caps at ${six['case_d_permissive_tax_ceiling']['total_permissive_ceiling_pp']:.0f}/pupil "
+            f"({six['case_d_permissive_tax_ceiling']['pct_of_moderate_2074_gap_closed']:.1f}% of deficit); <b>Case E</b> solves for +{six['case_e_state_seek_overhaul']['state_seek_lift_moderate_pct']:.1f}% "
+            f"to +{six['case_e_state_seek_overhaul']['state_seek_lift_full_pct']:.1f}% state SEEK overhaul with 0% local hikes; and <b>Case F</b> shows LCHS breaches 350 students around "
+            f"{six['case_f_lchs_viability']['status_quo_median_breach_year']} ({six['case_f_lchs_viability']['status_quo_breach_prob_by_2074']*100:.1f}% prob. by 2074, overhead surging to "
+            f"${six['case_f_lchs_viability']['fixed_overhead_pp_2074_sq']:,.0f}/student) under status quo vs. {six['case_f_lchs_viability']['lchs_2074_reform_p50']:.0f} students (0.0% breach) under structural reform.",
+            body_style,
+        ),
+    ]))
+    story.append(Spacer(1, 0.12 * inch))
 
-    # Embed all 7 publication figures across subsequent pages (2 per page, Fig 7 on its own clean page)
+    # Embed all 8 publication figures across subsequent pages (2 per page)
     fig_files = [
         ("fig1_multi_floor_nonreachability.png", "Figure 1. Multi-Floor Non-Reachability (25,000 Monte Carlo Draws)"),
         ("fig2_seek_fiscal_doom_loop.png", "Figure 2. Kentucky SEEK Erosion and House Bill 44 Fiscal Doom Loop"),
@@ -367,6 +422,7 @@ def build_pdf_reportlab(cfg: dict, res: dict, pdf_path: Path) -> Path:
         ("fig5_historical_3143_county_audit.png", "Figure 5. 54-Year U.S. County Educational Convergence Audit (N = 3,143)"),
         ("fig6_policy_comparison_matrix.png", "Figure 6. Public-Policy Lever Comparison Matrix (2074 Horizon)"),
         ("fig7_historical_hindcast_calibration.png", "Figure 7. Out-of-Sample Historical Hindcast Validation & Coverage Calibration"),
+        ("fig8_local_tax_limits_and_lchs_viability.png", "Figure 8. Statutory Local Tax Limits (Cases A-E) & LCHS Viability (Case F)"),
     ]
     for idx, (fname, caption) in enumerate(fig_files):
         fpath = FIGURES_DIR / fname

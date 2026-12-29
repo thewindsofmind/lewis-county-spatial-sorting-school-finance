@@ -21,6 +21,18 @@ All findings are organized into three explicit epistemic tiers rather than uncal
 | **Tier 2: Cohort-Momentum Projections** | 10–25 years (strict out-of-sample hindcast across $N=1,993$ non-metro counties) | 14-yr holdout (1990–2010 $\rightarrow$ 2024): MAE = **1.84 pp**, RMSE = **2.14 pp**, empirical 50/90/95% coverage = **23.5% / 64.8% / 77.4%** (Lewis error `+0.05 pp`). 24-yr holdout (1980–2000 $\rightarrow$ 2024): MAE = **2.09 pp**, RMSE = **2.50 pp**, empirical coverage = **35.3% / 79.9% / 88.2%** (Lewis error `+0.45 pp`). |
 | **Tier 3: Conditional Dynamical Stress Tests** | 50–200 years (distance from urban parity under stationary sorting) | Reported strictly as Bayesian posterior predictive credible envelopes (p05–p95) and conditional non-convergence probability mass—never frequentist confidence levels. Layer 1 survey sampling error (ACS 90% MOE $\pm 1.60$ pp; IRS CV 8.5%) represents 100.0% of variance at $t=0$ and 16.2% at $t=10$, while Layer 2 structural transition uncertainty dominates at $t=50$ (96.6%) and $t=100$ (97.9%). |
 
+## Statutory Local Tax Limits & Single High School Viability (Cases A–F)
+Grounded in FY 2026–2027 Kentucky statutes ($4,636 SEEK base; Lewis County $7,294/pupil state SEEK [75.4%], $2,383/pupil local [24.6%], $9,677/pupil total on 51.2¢ real estate rate; 1,942 district students; 568 LCHS grades 9–12 students vs. 350-student viability floor), six explicit fiscal cases demonstrate why incremental local tax tweaks cannot prevent permanent agrarian stagnation or preserve Lewis County's sole remaining high school:
+
+| Fiscal Case | Statutory Anchor | Quantitative Outcome (2024–2074) |
+|---|---|---|
+| **Case A:** Unilateral 4% Hikes Under Inflation | KRS 160.470 | Year-1 total budget lift = **0.98%**, failing to cover 2.5%–3.7% operating inflation; real revenue falls to **$5,265/pupil** by 2074. |
+| **Case B:** Pure Real-Dollar Compounding | CPI-Indexed SEEK + 4% Local | Requires **31–48 uninterrupted annual 4.0% local hikes** (3.37x–6.57x local tax revenue). |
+| **Case C:** Statutory Tier 2 Voter-Approval Wall | KRS 157.440 & HB 44 | Unilateral board authority expires in **Year 6 (2030)**, forcing **11–28 HB 44 recall elections** (every 1.6–4.0 yrs) plus property-value capitalization drag above a 2.0% tax rate. |
+| **Case D:** Permissive Tax Ceiling Audit | KRS 160.593 / 160.613 / 160.607 / 160.605 | Remaining 0.5% utility tax (**$43/pupil**) + max 0.5% in-county occupational tax (**$225/pupil**, excluding out-commuters) = **$268/pupil** (**4.8%**, <5% of 2074 deficit). |
+| **Case E:** State SEEK Overhaul Counterfactual | KRS 157.360 Overhaul | Closing the 2074 deficit with **0% local tax hikes** requires a **+76.4% to +177.2%** state SEEK lift plus CPI indexing. |
+| **Case F:** LCHS Single High School Viability | 350-Student Viability Floor | Under status quo, LCHS contracts from 568 to **317 students**, breaching 350 around **2064 (81.1% prob.)** as fixed overhead jumps from $5,546 to $9,927/student. Structural reform stabilizes LCHS at **591 students (0.0% breach)**. |
+
 ## Structured Public-Policy Comparison Matrix (2074 Horizon)
 
 | Policy Lever | 2074 BA+ | 50-Yr Gain | 2074 EYS | 2074 SEEK Gap | Reaches Floor D | Reaches Floor A |

@@ -1,0 +1,76 @@
+{
+  "statutory_baseline_fy26_27": {
+    "seek_base_per_pupil": 4636.0,
+    "state_seek_pp": 7294.0,
+    "state_seek_share_pct": 75.4,
+    "local_rev_pp": 2383.0,
+    "local_rev_share_pct": 24.6,
+    "total_rev_pp": 9677.0,
+    "real_estate_rate_cents_per_100": 51.2,
+    "district_enrollment_2024": 1942,
+    "lchs_enrollment_2024": 568,
+    "lchs_viability_floor": 350
+  },
+  "case_a_unilateral_4pct_inflation": {
+    "statute": "KRS 160.470",
+    "year1_total_budget_lift_pct": 0.985,
+    "operating_inflation_band_pct": [
+      2.5,
+      3.6999999999999997
+    ],
+    "real_rev_2074_mid_inf_pp": 5265.1,
+    "real_rev_2074_low_inf_pp": 7049.3,
+    "real_rev_2074_high_inf_pp": 3939.1,
+    "covers_inflation": false
+  },
+  "case_b_pure_real_compounding": {
+    "hikes_needed_moderate_gap": 31,
+    "hikes_needed_full_gap": 48,
+    "local_rev_multiple_moderate": 3.37,
+    "local_rev_multiple_full": 6.57,
+    "real_rev_2074_pp": 24229.2
+  },
+  "case_c_tier2_voter_wall": {
+    "statute": "KRS 157.440 & HB 44 (KRS 132.017)",
+    "tier2_unilateral_wall_year_idx": 6,
+    "tier2_unilateral_wall_calendar_year": 2030,
+    "mandatory_hb44_elections_50yr_range": [
+      11,
+      28
+    ],
+    "mandatory_hb44_elections_50yr_mid": 18,
+    "election_cadence_years": [
+      1.6,
+      4.0
+    ],
+    "capitalization_drag_rate_threshold_pct": 2.0,
+    "real_rev_2074_pp": 9113.8
+  },
+  "case_d_permissive_tax_ceiling": {
+    "statutes": "KRS 160.593, KRS 160.613, KRS 160.607, KRS 160.605",
+    "utility_tax_remaining_pp": 43.0,
+    "occupational_tax_in_county_pp": 225.0,
+    "total_permissive_ceiling_pp": 268.0,
+    "pct_of_moderate_2074_gap_closed": 4.81,
+    "pct_of_full_2074_gap_closed": 2.07
+  },
+  "case_e_state_seek_overhaul": {
+    "state_seek_lift_moderate_pct": 76.4,
+    "state_seek_lift_full_pct": 177.2,
+    "required_seek_base_moderate_pp": 8178.0,
+    "required_seek_base_full_pp": 12850.0,
+    "local_property_tax_hike_pct": 0.0
+  },
+  "case_f_lchs_viability": {
+    "lchs_2024_students": 568,
+    "viability_floor_students": 350,
+    "lchs_2074_status_quo_p50": 317.3,
+    "lchs_2074_reform_p50": 591.2,
+    "fixed_overhead_pp_2024": 5545.8,
+    "fixed_overhead_pp_2074_sq": 9926.8,
+    "fixed_overhead_pp_2074_reform": 5327.7,
+    "status_quo_median_breach_year": 2064,
+    "status_quo_breach_prob_by_2074": 0.8114,
+    "reform_breach_prob_by_2074": 0.0
+  }
+}

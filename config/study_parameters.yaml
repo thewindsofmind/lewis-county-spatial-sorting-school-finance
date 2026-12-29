@@ -132,6 +132,23 @@ demographic_sorting:
 
 seek_fiscal:
   base_per_pupil_2024: 4326.0
+  fy26_27_seek_base_per_pupil: 4636.0
+  lewis_baseline_state_seek_pp: 7294.0
+  lewis_baseline_local_rev_pp: 2383.0
+  lewis_baseline_total_rev_pp: 9677.0
+  real_estate_rate_cents_per_100: 51.2
+  utility_tax_current_rate: 0.025
+  utility_tax_statutory_cap: 0.030
+  utility_tax_remaining_pp: 43.0
+  occupational_tax_current_rate: 0.0
+  occupational_tax_statutory_cap: 0.005
+  occupational_tax_in_county_pp: 225.0
+  district_enrollment_2024: 1942
+  lchs_enrollment_2024: 568
+  lchs_viability_floor_students: 350
+  operating_inflation_low: 0.025
+  operating_inflation_mid: 0.031
+  operating_inflation_high: 0.037
   local_effort_rate_per_100: 0.30
   tier1_max_pct_of_base: 0.175
   tier1_equalization_multiple: 1.50
@@ -142,7 +159,7 @@ seek_fiscal:
   lewis_per_pupil_assessment: 418000.0
   statewide_avg_per_pupil_assessment: 745000.0
   lewis_ada_pupils_2024: 1840.0
-  initial_local_tax_rate_per_100: 0.562
+  initial_local_tax_rate_per_100: 0.512
   consolidation_deficit_threshold_pct: 0.085
   school_resource_outmigration_elasticity: 0.42
   property_value_education_elasticity: 0.55

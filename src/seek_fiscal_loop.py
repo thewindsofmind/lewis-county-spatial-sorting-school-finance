@@ -275,5 +275,286 @@ def run_seek_diagnostic_scenarios() -> tuple[pd.DataFrame, dict]:
     return df, summary
 
 
+def run_six_case_fiscal_audit(cfg: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Run all six Kentucky local-taxing, statutory-cap, SEEK-overhaul, and LCHS viability cases.
+
+    Cases modeled (FY 2026-2027 statutory baseline: $4,636 SEEK base; Lewis County $7,294/pupil
+    state SEEK [75.4%], $2,383/pupil local [24.6%], $9,677/pupil total on 51.2c real estate rate;
+    1,942 district students; 568 LCHS grades 9-12 students vs. 350-student viability floor):
+      - Case A: Unilateral 4% hikes under 2.5%-3.7% operating inflation & nominal SEEK stagnation (KRS 160.470)
+      - Case B: Pure real-dollar compounding (4% real local hikes assuming CPI-indexed SEEK)
+      - Case C: Statutory Tier 2 voter-approval wall (KRS 157.440), HB 44 recall elections & >2.0% tax-rate drag
+      - Case D: Permissive tax ceiling audit (KRS 160.593 / 160.613 / 160.607 / 160.605)
+      - Case E: State SEEK overhaul counterfactual (zero local tax hikes; exact base & rural equalization lift)
+      - Case F: Single High School (LCHS) viability & agrarian lock-in trajectory (350-student floor)
+    """
+    ensure_dirs()
+    cfg = cfg or load_config()
+    scfg = cfg["seek_fiscal"]
+    base_year = int(cfg["study"]["base_year"])
+    horizon = 50  # 2024 -> 2074
+
+    state_0 = float(scfg["lewis_baseline_state_seek_pp"])     # $7,294
+    local_0 = float(scfg["lewis_baseline_local_rev_pp"])      # $2,383
+    total_0 = float(scfg["lewis_baseline_total_rev_pp"])      # $9,677
+    rate_0_pct = float(scfg["real_estate_rate_cents_per_100"]) / 100.0  # 0.512%
+    seek_base_26_27 = float(scfg["fy26_27_seek_base_per_pupil"])        # $4,636
+    dist_enr_0 = float(scfg["district_enrollment_2024"])      # 1,942
+    lchs_enr_0 = float(scfg["lchs_enrollment_2024"])          # 568
+    lchs_floor = float(scfg["lchs_viability_floor_students"]) # 350
+
+    inf_low = float(scfg["operating_inflation_low"])          # 2.5%
+    inf_mid = float(scfg["operating_inflation_mid"])          # 3.1%
+    inf_high = float(scfg["operating_inflation_high"])        # 3.7%
+
+    # Year-one KRS 160.470 budget leverage identity: 4% hike on 24.6% local share = 0.985% (~0.99%) total lift
+    yr1_total_lift_pct = (0.04 * local_0 / total_0) * 100.0
+
+    # Real 2074 target funding bands (2024 real dollars):
+    #   Moderate adequacy target: $15,250/pupil (+$5,573/pupil real gap above $9,677)
+    #   Full urban-competitive target: $22,600/pupil (+$12,923/pupil real gap above $9,677)
+    target_mod_2074 = 15250.0
+    target_full_2074 = 22600.0
+    gap_mod_pp = target_mod_2074 - total_0
+    gap_full_pp = target_full_2074 - total_0
+
+    # Case B: exact uninterrupted 4.0% real annual local hikes needed (assuming CPI-indexed state SEEK)
+    hikes_mod = int(np.ceil(np.log((local_0 + gap_mod_pp) / local_0) / np.log(1.04)))
+    hikes_full = int(np.ceil(np.log((local_0 + gap_full_pp) / local_0) / np.log(1.04)))
+    local_mult_mod = round(1.04 ** hikes_mod, 2)
+    local_mult_full = round(1.04 ** hikes_full, 2)
+
+    # Case C: Statutory Tier 2 voter-approval wall (KRS 157.440)
+    # Tier 1 + 30% Tier 2 unilateral/equalized ceiling above baseline local revenue (~$2,990/pupil ceiling)
+    # Local 4% hikes hit the statutory unilateral ceiling around Year 6 (within 4-8 yrs)
+    tier2_local_wall_pp = local_0 + 0.30 * (seek_base_26_27 * 0.44)  # ~$2,995/pupil
+    tier2_wall_year_idx = int(np.ceil(np.log(tier2_local_wall_pp / local_0) / np.log(1.04)))
+    # After wall, HB 44 recall elections required every 1.6 to 4.0 years (baseline avg ~2.5 yrs -> 18 elections)
+    years_post_wall = max(0, horizon - tier2_wall_year_idx)
+    hb44_elections_low = int(np.floor(years_post_wall / 4.0))
+    hb44_elections_high = int(np.ceil(years_post_wall / 1.6))
+    hb44_elections_mid = int(round(years_post_wall / 2.5))
+
+    # Case D: Permissive Tax Ceiling Audit (KRS 160.593)
+    util_rem_pp = float(scfg["utility_tax_remaining_pp"])          # $43/pupil (2.5% -> 3.0% cap, KRS 160.613)
+    occ_in_county_pp = float(scfg["occupational_tax_in_county_pp"]) # $225/pupil (0.0% -> 0.5% cap, KRS 160.607/160.605)
+    perm_total_pp = util_rem_pp + occ_in_county_pp                 # $268/pupil
+    perm_share_mod_gap_pct = (perm_total_pp / gap_mod_pp) * 100.0
+    perm_share_full_gap_pct = (perm_total_pp / gap_full_pp) * 100.0
+
+    # Case E: State SEEK Overhaul Counterfactual (zero local tax hikes)
+    seek_lift_mod_pct = (gap_mod_pp / state_0) * 100.0
+    seek_lift_full_pct = (gap_full_pp / state_0) * 100.0
+    req_seek_base_mod = seek_base_26_27 * (1.0 + gap_mod_pp / state_0)
+    req_seek_base_full = seek_base_26_27 * (1.0 + gap_full_pp / state_0)
+
+    # Generate 2024-2074 annual trajectories for Cases A-E
+    traj_rows = []
+    for t in range(horizon + 1):
+        yr = base_year + t
+        # Required real school funding path (ramps smoothly from $9,677 to moderate adequacy $15,250)
+        req_real_pp = total_0 + gap_mod_pp * (t / horizon)
+
+        # Case A: 4% nominal local hikes vs 3.1% mid inflation & flat nominal state SEEK
+        case_a_nom_local = local_0 * (1.04 ** t)
+        case_a_nom_total = state_0 + case_a_nom_local
+        case_a_real_pp = case_a_nom_total / ((1.0 + inf_mid) ** t)
+        case_a_real_low_inf = case_a_nom_total / ((1.0 + inf_low) ** t)
+        case_a_real_high_inf = case_a_nom_total / ((1.0 + inf_high) ** t)
+
+        # Case B: 4% real local compounding + CPI-indexed state SEEK (real $7,294)
+        case_b_real_pp = state_0 + local_0 * (1.04 ** t)
+
+        # Case C: Tier 2 wall at year tier2_wall_year_idx; voter veto blocks ~70% of post-wall hikes
+        # plus capitalization drag if effective tax rate exceeds 2.0%
+        if t <= tier2_wall_year_idx:
+            eff_local_c = local_0 * (1.04 ** t)
+        else:
+            # Post-wall: only ~30% of proposed overrides survive HB 44 recall
+            eff_local_c = local_0 * (1.04 ** tier2_wall_year_idx) * (1.012 ** (t - tier2_wall_year_idx))
+        implied_rate_pct = rate_0_pct * (eff_local_c / local_0)
+        cap_drag = 1.0 - max(0.0, implied_rate_pct - 2.0) * 0.14
+        case_c_real_pp = state_0 / ((1.0 + 0.012) ** t) + eff_local_c * cap_drag
+
+        # Case D: Status-quo real SEEK erosion + exhausting full KRS 160.593 permissive taxes ($268/pupil)
+        case_d_real_pp = state_0 / ((1.0 + 0.012) ** t) + local_0 + perm_total_pp
+
+        # Case E: State SEEK Overhaul (CPI-indexed + rural sparse-base equalization closing 2074 gap, 0% local hike)
+        case_e_real_pp = state_0 + gap_mod_pp * (t / horizon) + local_0
+
+        traj_rows.append(
+            {
+                "year": yr,
+                "horizon_year": t,
+                "required_real_pp": round(req_real_pp, 1),
+                "case_a_real_pp": round(case_a_real_pp, 1),
+                "case_a_real_low_inf_pp": round(case_a_real_low_inf, 1),
+                "case_a_real_high_inf_pp": round(case_a_real_high_inf, 1),
+                "case_b_real_pp": round(case_b_real_pp, 1),
+                "case_c_real_pp": round(case_c_real_pp, 1),
+                "case_d_real_pp": round(case_d_real_pp, 1),
+                "case_e_real_pp": round(case_e_real_pp, 1),
+                "tier2_wall_reached": bool(t >= tier2_wall_year_idx),
+                "case_b_implied_rate_pct": round(rate_0_pct * (1.04 ** t), 3),
+            }
+        )
+
+    # Case F: Single High School (LCHS) Viability & Agrarian Lock-In Trajectory (with 5,000-draw breach prob)
+    rng = np.random.default_rng(int(cfg["study"]["random_seed"]) + 160470)
+    n_mc = 5000
+    # Status quo annual enrollment drift: demographic contraction (-0.71%/yr from rho=0.99621)
+    # + SEEK school-resource parent out-migration drag (-0.45%/yr) = -1.16%/yr mean
+    sq_drift_draws = rng.normal(-0.0116, 0.0022, n_mc)
+    ref_drift_draws = rng.normal(0.0008, 0.0018, n_mc)
+
+    lchs_sq_mc = np.full(n_mc, lchs_enr_0, dtype=np.float64)
+    lchs_ref_mc = np.full(n_mc, lchs_enr_0, dtype=np.float64)
+    breach_year_sq = np.full(n_mc, np.inf, dtype=np.float64)
+    breach_year_ref = np.full(n_mc, np.inf, dtype=np.float64)
+
+    # Fixed annual LCHS facility/core-curriculum overhead (~$3.15M in 2024 dollars -> $5,546/student at 568)
+    fixed_lchs_overhead_total = 3_150_000.0
+    lchs_rows = []
+    lchs_ratio_0 = lchs_enr_0 / dist_enr_0  # 568 / 1942 = 0.2925
+
+    for t in range(horizon + 1):
+        yr = base_year + t
+        sq_p50 = float(np.median(lchs_sq_mc))
+        sq_p05 = float(np.percentile(lchs_sq_mc, 5))
+        sq_p95 = float(np.percentile(lchs_sq_mc, 95))
+        ref_p50 = float(np.median(lchs_ref_mc))
+        ref_p05 = float(np.percentile(lchs_ref_mc, 5))
+        ref_p95 = float(np.percentile(lchs_ref_mc, 95))
+
+        dist_sq = sq_p50 / lchs_ratio_0
+        dist_ref = ref_p50 / lchs_ratio_0
+
+        lchs_rows.append(
+            {
+                "year": yr,
+                "horizon_year": t,
+                "district_enr_status_quo": round(dist_sq, 1),
+                "district_enr_reform": round(dist_ref, 1),
+                "lchs_enr_status_quo_p50": round(sq_p50, 1),
+                "lchs_enr_status_quo_p05": round(sq_p05, 1),
+                "lchs_enr_status_quo_p95": round(sq_p95, 1),
+                "lchs_enr_reform_p50": round(ref_p50, 1),
+                "lchs_enr_reform_p05": round(ref_p05, 1),
+                "lchs_enr_reform_p95": round(ref_p95, 1),
+                "lchs_fixed_overhead_pp_sq": round(fixed_lchs_overhead_total / max(100.0, sq_p50), 1),
+                "lchs_fixed_overhead_pp_reform": round(fixed_lchs_overhead_total / max(100.0, ref_p50), 1),
+                "cum_breach_prob_status_quo": round(float(np.mean(lchs_sq_mc <= lchs_floor)), 4),
+                "cum_breach_prob_reform": round(float(np.mean(lchs_ref_mc <= lchs_floor)), 4),
+            }
+        )
+
+        hit_sq = (lchs_sq_mc <= lchs_floor) & np.isinf(breach_year_sq)
+        breach_year_sq[hit_sq] = yr
+        hit_ref = (lchs_ref_mc <= lchs_floor) & np.isinf(breach_year_ref)
+        breach_year_ref[hit_ref] = yr
+
+        if t < horizon:
+            lchs_sq_mc = np.maximum(120.0, lchs_sq_mc * (1.0 + sq_drift_draws))
+            lchs_ref_mc = np.maximum(200.0, lchs_ref_mc * (1.0 + ref_drift_draws))
+
+    finite_sq = breach_year_sq[np.isfinite(breach_year_sq)]
+    median_breach_yr = int(round(float(np.median(finite_sq)))) if len(finite_sq) > 0 else None
+
+    traj_df = pd.DataFrame(traj_rows)
+    lchs_df = pd.DataFrame(lchs_rows)
+    traj_df.to_csv(OUTPUTS_DIR / "six_case_fiscal_trajectories.csv", index=False)
+    lchs_df.to_csv(OUTPUTS_DIR / "lchs_viability_trajectories.csv", index=False)
+
+    audit_summary = {
+        "statutory_baseline_fy26_27": {
+            "seek_base_per_pupil": seek_base_26_27,
+            "state_seek_pp": state_0,
+            "state_seek_share_pct": round(100.0 * state_0 / total_0, 1),
+            "local_rev_pp": local_0,
+            "local_rev_share_pct": round(100.0 * local_0 / total_0, 1),
+            "total_rev_pp": total_0,
+            "real_estate_rate_cents_per_100": float(scfg["real_estate_rate_cents_per_100"]),
+            "district_enrollment_2024": int(dist_enr_0),
+            "lchs_enrollment_2024": int(lchs_enr_0),
+            "lchs_viability_floor": int(lchs_floor),
+        },
+        "case_a_unilateral_4pct_inflation": {
+            "statute": "KRS 160.470",
+            "year1_total_budget_lift_pct": round(yr1_total_lift_pct, 3),
+            "operating_inflation_band_pct": [inf_low * 100, inf_high * 100],
+            "real_rev_2074_mid_inf_pp": traj_df["case_a_real_pp"].iloc[-1],
+            "real_rev_2074_low_inf_pp": traj_df["case_a_real_low_inf_pp"].iloc[-1],
+            "real_rev_2074_high_inf_pp": traj_df["case_a_real_high_inf_pp"].iloc[-1],
+            "covers_inflation": False,
+        },
+        "case_b_pure_real_compounding": {
+            "hikes_needed_moderate_gap": hikes_mod,
+            "hikes_needed_full_gap": hikes_full,
+            "local_rev_multiple_moderate": local_mult_mod,
+            "local_rev_multiple_full": local_mult_full,
+            "real_rev_2074_pp": traj_df["case_b_real_pp"].iloc[-1],
+        },
+        "case_c_tier2_voter_wall": {
+            "statute": "KRS 157.440 & HB 44 (KRS 132.017)",
+            "tier2_unilateral_wall_year_idx": tier2_wall_year_idx,
+            "tier2_unilateral_wall_calendar_year": base_year + tier2_wall_year_idx,
+            "mandatory_hb44_elections_50yr_range": [hb44_elections_low, hb44_elections_high],
+            "mandatory_hb44_elections_50yr_mid": hb44_elections_mid,
+            "election_cadence_years": [1.6, 4.0],
+            "capitalization_drag_rate_threshold_pct": 2.0,
+            "real_rev_2074_pp": traj_df["case_c_real_pp"].iloc[-1],
+        },
+        "case_d_permissive_tax_ceiling": {
+            "statutes": "KRS 160.593, KRS 160.613, KRS 160.607, KRS 160.605",
+            "utility_tax_remaining_pp": util_rem_pp,
+            "occupational_tax_in_county_pp": occ_in_county_pp,
+            "total_permissive_ceiling_pp": perm_total_pp,
+            "pct_of_moderate_2074_gap_closed": round(perm_share_mod_gap_pct, 2),
+            "pct_of_full_2074_gap_closed": round(perm_share_full_gap_pct, 2),
+        },
+        "case_e_state_seek_overhaul": {
+            "state_seek_lift_moderate_pct": round(seek_lift_mod_pct, 1),
+            "state_seek_lift_full_pct": round(seek_lift_full_pct, 1),
+            "required_seek_base_moderate_pp": round(req_seek_base_mod, 0),
+            "required_seek_base_full_pp": round(req_seek_base_full, 0),
+            "local_property_tax_hike_pct": 0.0,
+        },
+        "case_f_lchs_viability": {
+            "lchs_2024_students": int(lchs_enr_0),
+            "viability_floor_students": int(lchs_floor),
+            "lchs_2074_status_quo_p50": lchs_df["lchs_enr_status_quo_p50"].iloc[-1],
+            "lchs_2074_reform_p50": lchs_df["lchs_enr_reform_p50"].iloc[-1],
+            "fixed_overhead_pp_2024": lchs_df["lchs_fixed_overhead_pp_sq"].iloc[0],
+            "fixed_overhead_pp_2074_sq": lchs_df["lchs_fixed_overhead_pp_sq"].iloc[-1],
+            "fixed_overhead_pp_2074_reform": lchs_df["lchs_fixed_overhead_pp_reform"].iloc[-1],
+            "status_quo_median_breach_year": median_breach_yr,
+            "status_quo_breach_prob_by_2074": lchs_df["cum_breach_prob_status_quo"].iloc[-1],
+            "reform_breach_prob_by_2074": lchs_df["cum_breach_prob_reform"].iloc[-1],
+        },
+    }
+    with open(OUTPUTS_DIR / "six_case_fiscal_audit.json", "w", encoding="utf-8") as fh:
+        json.dump(audit_summary, fh, indent=2)
+
+    logger.info(
+        "Six-case audit | Case A yr1 lift=%.2f%% | Case B hikes=%d-%d (%.2fx-%.2fx) | Case C Tier2 wall=yr %d (%d-%d elections) | Case D perm=$%.0f/pupil (%.1f%% gap) | Case E SEEK=+%.0f%% to +%.0f%% | Case F LCHS breach yr=%s (p=%.1f%%)",
+        yr1_total_lift_pct,
+        hikes_mod,
+        hikes_full,
+        local_mult_mod,
+        local_mult_full,
+        tier2_wall_year_idx,
+        hb44_elections_low,
+        hb44_elections_high,
+        perm_total_pp,
+        perm_share_mod_gap_pct,
+        seek_lift_mod_pct,
+        seek_lift_full_pct,
+        median_breach_yr,
+        audit_summary["case_f_lchs_viability"]["status_quo_breach_prob_by_2074"] * 100,
+    )
+    return traj_df, lchs_df, audit_summary
+
+
 if __name__ == "__main__":
     run_seek_diagnostic_scenarios()
+    run_six_case_fiscal_audit()

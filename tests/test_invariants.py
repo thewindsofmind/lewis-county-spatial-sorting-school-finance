@@ -207,3 +207,21 @@ def test_lchs_enrollment_conservation_and_viability(cfg):
     assert f["lchs_2074_reform_p50"] > 500.0
     assert f["status_quo_breach_prob_by_2074"] > 0.75
     assert f["reform_breach_prob_by_2074"] < 0.05
+
+
+def test_split_conformal_calibration_invariants():
+    """Verify leakage-free Lewis County exclusion, positive finite quantiles, and 90% coverage in [0.87, 0.93]."""
+    _, summary = run_historical_hindcast(n_draws=1000)
+    for wkey, w in summary["windows"].items():
+        oof = w["split_conformal_oof"]
+        assert oof["lewis_excluded_from_cal_fold"] is True
+        qs = oof["conformal_quantiles"]
+        for qname in ("q50", "q90", "q95"):
+            assert np.isfinite(qs[qname]) and qs[qname] > 0.0
+        assert qs["q50"] <= qs["q90"] <= qs["q95"]
+        assert 0.87 <= oof["empirical_coverage_90"] <= 0.93, (
+            f"Conformal 90% coverage out of [0.87, 0.93] on {wkey}: {oof['empirical_coverage_90']}"
+        )
+    cw = summary["cross_window_temporal_conformal"]
+    for qname in ("q50", "q90", "q95"):
+        assert np.isfinite(cw["conformal_quantiles"][qname]) and cw["conformal_quantiles"][qname] > 0.0

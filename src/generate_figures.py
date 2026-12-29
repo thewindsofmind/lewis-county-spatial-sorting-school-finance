@@ -386,7 +386,7 @@ def fig6_policy_comparison_matrix(cfg: dict) -> Path:
 
 
 def fig7_historical_hindcast_calibration(cfg: dict) -> Path:
-    """Figure 7: Out-of-sample historical hindcast accuracy & empirical coverage calibration."""
+    """Figure 7: Out-of-sample historical hindcast with uncalibrated vs. split-conformal calibration."""
     preds = pd.read_csv(DATA_PROCESSED_DIR / "hindcast_county_predictions.csv")
     with open(DATA_PROCESSED_DIR / "historical_hindcast_summary.json", "r", encoding="utf-8") as fh:
         hsum = json.load(fh)
@@ -394,69 +394,75 @@ def fig7_historical_hindcast_calibration(cfg: dict) -> Path:
     w14 = preds[preds["window"] == "1990_2010_to_2024"].sort_values("ba_pred_p50")
     s14 = hsum["windows"]["window_1990_2010_to_2024"]
     s24 = hsum["windows"]["window_1980_2000_to_2024"]
+    oof14 = s14["split_conformal_oof"]
+    oof24 = s24["split_conformal_oof"]
+    cw = hsum["cross_window_temporal_conformal"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 5.0))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 5.1))
 
-    # Panel A: Predicted vs Observed 2024 BA+ (1990-2010 -> 2024 holdout) with 90% and 95% bands
-    x_pred = w14["ba_pred_p50"].to_numpy() * 100.0
+    # Panel A: Predicted vs Observed 2024 BA+ (14-yr holdout) showing BOTH raw & split-conformal 90% bands
+    x_cal = w14["conf_oof_p50"].to_numpy() * 100.0
     y_obs = w14["ba_obs_2024"].to_numpy() * 100.0
-    # Smooth binned envelopes for 90% and 95% posterior predictive bands
     grid = np.linspace(8.0, 48.0, 80)
-    hw90 = np.median((w14["ba_pred_p95"] - w14["ba_pred_p05"]).to_numpy()) * 50.0
-    hw95 = np.median((w14["ba_pred_p975"] - w14["ba_pred_p025"]).to_numpy()) * 50.0
-    ax1.fill_between(grid, grid - hw95, grid + hw95, color=OKABE["skyblue"], alpha=0.22, label="95% Posterior Predictive Band")
-    ax1.fill_between(grid, grid - hw90, grid + hw90, color=OKABE["blue"], alpha=0.24, label="90% Posterior Predictive Band")
+
+    # Uncalibrated 90% band (shifted by +mean_bias_pp relative to bias-corrected axis)
+    raw_bias = float(s14["mean_bias_pp"])
+    raw_hw90 = float(s14["mean_width_90_pp"]) / 2.0
+    conf_hw90 = float(oof14["mean_width_90_pp"]) / 2.0
+
+    ax1.fill_between(grid, grid - raw_bias - raw_hw90, grid - raw_bias + raw_hw90, color=OKABE["orange"], alpha=0.16, label=f"Uncalibrated 90% Band (Cov {s14['empirical_coverage_90']*100:.1f}%)")
+    ax1.plot(grid, grid - raw_bias + raw_hw90, color=OKABE["orange"], ls=":", lw=1.1)
+    ax1.plot(grid, grid - raw_bias - raw_hw90, color=OKABE["orange"], ls=":", lw=1.1)
+
+    ax1.fill_between(grid, grid - conf_hw90, grid + conf_hw90, color=OKABE["blue"], alpha=0.22, label=f"Split-Conformal 90% Band (Cov {oof14['empirical_coverage_90']*100:.1f}%)")
     ax1.plot(grid, grid, color=OKABE["black"], ls="--", lw=1.4, label="45° Perfect Calibration")
-    ax1.scatter(x_pred, y_obs, s=11, color=OKABE["blue"], alpha=0.35, edgecolor="none", label=f"Non-Metro Counties (N={s14['n_nonmetro_counties']:,})")
+    ax1.scatter(x_cal, y_obs, s=10, color=OKABE["blue"], alpha=0.32, edgecolor="none", label=f"Non-Metro Counties (N={s14['n_nonmetro_counties']:,})")
 
     lewis = w14[w14["fips"].astype(str) == "21135"].iloc[0]
-    lx, ly = float(lewis["ba_pred_p50"]) * 100.0, float(lewis["ba_obs_2024"]) * 100.0
+    lx, ly = float(lewis["conf_oof_p50"]) * 100.0, float(lewis["ba_obs_2024"]) * 100.0
     ax1.scatter([lx], [ly], s=95, marker="D", color=OKABE["vermillion"], edgecolor="black", lw=0.8, zorder=6, label="Lewis County, KY (FIPS 21135)")
     ax1.annotate(
-        f"Lewis Co., KY\nPred {lx:.1f}% | Obs {ly:.1f}%",
+        f"Lewis Co., KY (Excluded Fold)\nConformal {lx:.1f}% | Obs {ly:.1f}%",
         xy=(lx, ly),
-        xytext=(lx + 8.5, ly - 7.5),
-        fontsize=8.0,
+        xytext=(lx + 7.5, ly - 8.2),
+        fontsize=7.8,
         fontweight="bold",
         color=OKABE["vermillion"],
         arrowprops=dict(arrowstyle="->", color=OKABE["vermillion"], lw=1.1),
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor=OKABE["vermillion"], alpha=0.92),
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="white", edgecolor=OKABE["vermillion"], alpha=0.94),
     )
 
-    ax1.set_title(f"A. Out-of-Sample 14-Yr Hindcast (1990–2010 → 2024)\nMAE = {s14['mae_pp']:.2f} pp | RMSE = {s14['rmse_pp']:.2f} pp")
-    ax1.set_xlabel("Predicted 2024 Adult BA+ Attainment (%)")
+    ax1.set_title(f"A. 14-Yr Holdout: Raw vs. Split-Conformal 90% Bands\nRaw MAE {s14['mae_pp']:.2f} pp → Conformal MAE {oof14['mae_pp']:.2f} pp")
+    ax1.set_xlabel("Conformal-Calibrated Predicted 2024 BA+ (%)")
     ax1.set_ylabel("Observed 2024 Adult BA+ Attainment (%)")
-    ax1.set_xlim(8, 48)
-    ax1.set_ylim(5, 50)
-    ax1.legend(loc="upper left", fontsize=7.6, frameon=True, facecolor="white", framealpha=0.94)
+    ax1.set_xlim(8, 46)
+    ax1.set_ylim(5, 48)
+    ax1.legend(loc="upper left", fontsize=7.2, frameon=True, facecolor="white", framealpha=0.94)
 
-    # Panel B: Empirical Coverage Calibration vs Nominal Credible Levels + Horizon MAE inset
+    # Panel B: Empirical Coverage Calibration Curves vs 45-degree Nominal Diagonal
     nom = np.array([50.0, 90.0, 95.0])
-    cov14 = np.array([s14["empirical_coverage_50"], s14["empirical_coverage_90"], s14["empirical_coverage_95"]]) * 100.0
-    cov24 = np.array([s24["empirical_coverage_50"], s24["empirical_coverage_90"], s24["empirical_coverage_95"]]) * 100.0
+    raw14 = np.array([s14["empirical_coverage_50"], s14["empirical_coverage_90"], s14["empirical_coverage_95"]]) * 100.0
+    raw24 = np.array([s24["empirical_coverage_50"], s24["empirical_coverage_90"], s24["empirical_coverage_95"]]) * 100.0
+    cal14 = np.array([oof14["empirical_coverage_50"], oof14["empirical_coverage_90"], oof14["empirical_coverage_95"]]) * 100.0
+    cal24 = np.array([oof24["empirical_coverage_50"], oof24["empirical_coverage_90"], oof24["empirical_coverage_95"]]) * 100.0
+    cw14 = np.array([cw["empirical_coverage_50"], cw["empirical_coverage_90"], cw["empirical_coverage_95"]]) * 100.0
 
-    x_idx = np.arange(len(nom))
-    bw = 0.30
-    b1 = ax2.bar(x_idx - bw / 2, cov14, width=bw, color=OKABE["blue"], edgecolor="black", lw=0.6, label=f"14-Yr Holdout (1990–2010 → 2024; MAE {s14['mae_pp']:.2f} pp)")
-    b2 = ax2.bar(x_idx + bw / 2, cov24, width=bw, color=OKABE["orange"], edgecolor="black", lw=0.6, label=f"24-Yr Holdout (1980–2000 → 2024; MAE {s24['mae_pp']:.2f} pp)")
+    ax2.plot([20, 100], [20, 100], color=OKABE["black"], ls="--", lw=1.5, label="45° Nominal Calibration Diagonal")
+    ax2.plot(nom, cal14, marker="o", ms=7.0, color=OKABE["blue"], lw=2.3, label=f"OOF Split-Conformal 14-Yr (90%→{cal14[1]:.1f}%)")
+    ax2.plot(nom, cal24, marker="s", ms=6.5, color=OKABE["green"], lw=2.1, ls="-.", label=f"OOF Split-Conformal 24-Yr (90%→{cal24[1]:.1f}%)")
+    ax2.plot(nom, cw14, marker="^", ms=6.5, color=OKABE["purple"], lw=1.9, ls=":", label=f"Cross-Window Temporal Conformal (90%→{cw14[1]:.1f}%)")
+    ax2.plot(nom, raw24, marker="v", ms=6.0, color=OKABE["orange"], lw=1.7, ls="--", label=f"Uncalibrated 24-Yr Raw (90%→{raw24[1]:.1f}%)")
+    ax2.plot(nom, raw14, marker="x", ms=6.5, color=OKABE["vermillion"], lw=1.7, ls="--", label=f"Uncalibrated 14-Yr Raw (90%→{raw14[1]:.1f}%)")
 
-    # Plot nominal target reference markers
-    for i, target in enumerate(nom):
-        ax2.plot([i - 0.36, i + 0.36], [target, target], color=OKABE["vermillion"], ls="--", lw=1.8, label="Nominal Credible Target" if i == 0 else None)
+    ax2.set_title("B. Empirical vs. Nominal Coverage Calibration Curves\n(5-Fold State-Stratified & Cross-Window Conformal)")
+    ax2.set_xlabel("Nominal Prediction Interval Coverage (%)")
+    ax2.set_ylabel("Empirical Coverage Across Real Non-Metro Counties (%)")
+    ax2.set_xlim(42, 100)
+    ax2.set_ylim(20, 102)
+    ax2.set_xticks([50, 70, 90, 95])
+    ax2.legend(loc="lower right", fontsize=7.2, frameon=True, facecolor="white", framealpha=0.95)
 
-    for bars in (b1, b2):
-        for bar in bars:
-            h = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
-
-    ax2.set_xticks(x_idx)
-    ax2.set_xticklabels(["50% Interval", "90% Interval", "95% Interval"])
-    ax2.set_ylabel("Empirical Coverage of Real Non-Metro Counties (%)")
-    ax2.set_title("B. Empirical Credible-Interval Coverage Calibration\n(5,000 Posterior Predictive Draws per Window)")
-    ax2.set_ylim(0, 114)
-    ax2.legend(loc="lower right", fontsize=7.6, frameon=True, facecolor="white", framealpha=0.95)
-
-    fig.suptitle("Figure 7. Out-of-Sample Historical Hindcast Validation & Coverage Calibration (U.S. Non-Metro Counties)", y=1.02, fontweight="bold")
+    fig.suptitle("Figure 7. Out-of-Sample Hindcast Validation & Split-Conformal Calibration (N = 1,993 Non-Metro Counties)", y=1.02, fontweight="bold")
     fig.tight_layout()
     out = FIGURES_DIR / "fig7_historical_hindcast_calibration.png"
     fig.savefig(out)

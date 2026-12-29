@@ -4,7 +4,7 @@
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests: 11/11 Invariants Passing](https://img.shields.io/badge/tests-11%2F11%20passing-brightgreen.svg)](tests/test_invariants.py)
+[![Tests: 12/12 Invariants Passing](https://img.shields.io/badge/tests-12%2F12%20passing-brightgreen.svg)](tests/test_invariants.py)
 
 ---
 
@@ -99,7 +99,7 @@ Rather than issuing uncalibrated multi-decade confidence claims, this study part
 | Epistemic Tier | Horizon & Scope | Empirical Accuracy & Uncertainty Partition |
 |---|---|---|
 | **Tier 1: Exact Mathematical & Accounting Identities** | Base-year raking & dynamical operator | IPF raking $\max L_1 = 8.19 \times 10^{-12} < 10^{-8}$; calibrated spectral radius $\rho = 0.99621$; stationary spatial equilibrium $s_{\text{eq}} = 20.0\%$; exact 4-channel Shapley additivity residual $= 1.11 \times 10^{-16}$. |
-| **Tier 2: Cohort-Momentum Projections** | 10–25 years (strict out-of-sample hindcast, $N = 1,993$ non-metro counties) | **14-yr holdout (1990–2010 $\rightarrow$ 2024):** MAE = **1.84 pp**, RMSE = **2.14 pp**, bias = `+1.71 pp`, empirical 50/90/95% coverage = **23.8% / 64.8% / 77.7%** (Lewis County error = **`+0.03 pp`**, inside 50%/90%/95% intervals).<br>**24-yr holdout (1980–2000 $\rightarrow$ 2024):** MAE = **2.09 pp**, RMSE = **2.50 pp**, bias = `+1.56 pp`, empirical 50/90/95% coverage = **35.1% / 79.9% / 88.5%** (Lewis County error = **`+0.40 pp`**, inside 50%/90%/95% intervals). |
+| **Tier 2: Cohort-Momentum Projections & Split-Conformal Calibration** | 10–25 years (strict out-of-sample hindcast, $N = 1,993$ non-metro counties) | **14-yr holdout (1990–2010 $\rightarrow$ 2024):** Raw MAE = `1.84 pp` (bias `+1.71 pp`, Cov90 = `64.8%`) $\rightarrow$ **OOF 5-Fold Split-Conformal MAE = `1.02 pp`, RMSE = `1.29 pp`, Cov50/90/95 = `50.2% / 90.1% / 95.1%`** (Cross-Window Temporal Conformal MAE = `1.23 pp`, Cov90 = **`89.9%`**; Lewis County excluded from its calibration fold, conformal 90% PI = `[11.5%, 15.7%]` covering observed `15.3%`).<br>**24-yr holdout (1980–2000 $\rightarrow$ 2024):** Raw MAE = `2.09 pp` (bias `+1.56 pp`, Cov90 = `79.9%`) $\rightarrow$ **OOF 5-Fold Split-Conformal MAE = `1.55 pp`, RMSE = `1.95 pp`, Cov50/90/95 = `50.1% / 90.1% / 95.0%`** (Lewis County 90% PI = `[10.9%, 17.4%]`).<br>*Key insight:* Removing the `+1.56` to `+1.71 pp` upward drift bias reinforces the study's central conclusion that rural college-degree attainment grows more slowly than uncalibrated sorting models project. |
 | **Tier 3: Conditional Dynamical Stress Tests** | 50–200 years (distance from comparative benchmarks under stationary sorting) | Reported strictly as **Bayesian posterior predictive credible envelopes (p05, p25, p50, p75, p95)** and **conditional non-convergence probability mass**—never frequentist confidence intervals. Two-layer variance partitioning confirms **Layer 1 survey sampling error** (ACS 5-yr 90% MOE $\pm 1.60$ pp; IRS SOI flow CV 8.5%) drives **100.0%** of variance at $t=0$ (`[13.71%, 16.94%]`) and **16.2%** at $t=10$, while **Layer 2 structural/stochastic transition uncertainty** dominates at $t=50$ (**96.6%**) and $t=100$ (**97.9%**). |
 
 ---

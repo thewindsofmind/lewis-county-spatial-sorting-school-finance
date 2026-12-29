@@ -68,11 +68,26 @@ def write_latex_manuscript(cfg: dict, res: dict) -> Path:
     uq = imp["uncertainty_decomposition"]["horizons"]
     h14 = res["hind"]["windows"]["window_1990_2010_to_2024"]
     h24 = res["hind"]["windows"]["window_1980_2000_to_2024"]
+    oof14 = h14["split_conformal_oof"]
+    oof24 = h24["split_conformal_oof"]
+    cw = res["hind"]["cross_window_temporal_conformal"]
     six = res["six"]
 
+    tex_l1 = f"{res['ipf']['convergence']['max_l1_error']:.2e}".replace("e-0", r" \times 10^{-").replace("e-", r" \times 10^{-") + "}"
+    tex_shap = f"{shap['additivity_residual']:.2e}".replace("e-0", r" \times 10^{-").replace("e-", r" \times 10^{-") + "}"
+
     policy_rows = []
-    for r in res["policy_df"].itertuples(index=False):
-        name = r.policy_lever.replace("&", r"\&")
+    short_tex_names = [
+        "Baseline (Status Quo)",
+        "1. SEEK Formula Reform \\& Rural Floor",
+        "2. Vocational \\& Associate Retention",
+        "3. Western KY-9 Broadband \\& Remote",
+        "4. Ohio River Bridge \\& Regional Transit",
+        "5. Regional Industrial Anchor (Mid-Scale)",
+        "6. Combined Feasible Package (Levers 1--5)",
+    ]
+    for idx_r, r in enumerate(res["policy_df"].itertuples(index=False)):
+        name = short_tex_names[idx_r] if idx_r < len(short_tex_names) else r.policy_lever.replace("&", r"\&")
         policy_rows.append(
             f"{name} & {r.ba_plus_2074*100:.1f}\\% & {r.eys_2074:.2f} & {r.seek_gap_2074_pct:.1f}\\% & {'Yes' if r.reaches_floor_d_rural_90th else 'No'} & {'Yes' if r.reaches_floor_a_urban_parity else 'No'} \\\\"
         )
@@ -80,7 +95,7 @@ def write_latex_manuscript(cfg: dict, res: dict) -> Path:
 
     tex = rf"""\documentclass[11pt]{{article}}
 \usepackage[margin=1in]{{geometry}}
-\usepackage{{amsmath,amssymb,booktabs,graphicx,hyperref}}
+\usepackage{{amsmath,amssymb,booktabs,graphicx,hyperref,textcomp}}
 \title{{{cfg['study']['title']}}}
 \author{{Computational Spatial Demography \& Public Finance Study}}
 \date{{December 2026}}
@@ -96,7 +111,7 @@ Rural human-capital divergence in outer-ring Appalachian counties is frequently 
 
 \section{{Mathematical Structure and Empirical Calibration}}
 \subsection{{IPF Microdata Raking and Cohort Markov Operator}}
-To resolve Census PUMS under-100,000 suppression, Northeastern Kentucky PUMA 2101100 microdata are raked onto Lewis County's exact 2024 marginals across single-year age (0--90), sex, five educational attainment tiers (10.0, 12.0, 13.5, 16.0, 18.5 years), and migration status, converging with $\max L_1 = {res['ipf']['convergence']['max_l1_error']:.2e} < 10^{{-8}}$. Calibrated to 2010--2024 ACS total population drift ($13{{,}}870 \rightarrow 13{{,}}080$, $-0.42\%$/yr), the coupled operator yields spectral radius $\rho = {eq['spectral_radius']:.5f}$ and stationary attainment ceiling $s_{{\mathrm{{eq}}}} = {eq['s_eq_numerical_t300']*100:.1f}\%$ (EYS $= {eq['eys_eq_numerical_t300']:.2f}$ years).
+To resolve Census PUMS under-100,000 suppression, Northeastern Kentucky PUMA 2101100 microdata are raked onto Lewis County's exact 2024 marginals across single-year age (0--90), sex, five educational attainment tiers (10.0, 12.0, 13.5, 16.0, 18.5 years), and migration status, converging with $\max L_1 = {tex_l1} < 10^{{-8}}$. Calibrated to 2010--2024 ACS total population drift ($13{{,}}870 \rightarrow 13{{,}}080$, $-0.42\%$/yr), the coupled operator yields spectral radius $\rho = {eq['spectral_radius']:.5f}$ and stationary attainment ceiling $s_{{\mathrm{{eq}}}} = {eq['s_eq_numerical_t300']*100:.1f}\%$ (EYS $= {eq['eys_eq_numerical_t300']:.2f}$ years).
 
 \section{{Data Provenance and Offline Parametric Priors}}
 All federal and state sources are audited and cached deterministically in \texttt{{data/processed/}} alongside a DuckDB analytical warehouse (\texttt{{study\_warehouse.duckdb}}) and machine-readable provenance manifest (\texttt{{data\_provenance.json}}):
@@ -109,13 +124,30 @@ All federal and state sources are audited and cached deterministically in \textt
 \section{{Dual Finding on Kentucky SEEK and House Bill 44 Reform}}
 Pairing the exact Shapley decomposition with the SEEK fiscal module reveals a critical dual policy finding: while Kentucky SEEK and House Bill 44 reform accounts for only \textbf{{{shap['shapley_share_pct']['seek_fiscal_trap']:.1f}\%}} of the 50-year adult BA+ parity gap relative to Roy-Borjas real wage-to-rent sorting ({shap['shapley_share_pct']['wage_rent_sorting']:.1f}\%), enacting a CPI-indexed SEEK base with a rural equalization floor \textbf{{completely eliminates the projected 2074 school funding deficit (57.2\% $\rightarrow$ 0.0\%)}} and \textbf{{reduces facility consolidation hazard from 1.00 to 0.10}}.
 
-\section{{Epistemic Accuracy, Hindcast Validation, and Uncertainty Quantification}}
-Rather than issuing uncalibrated multi-decade confidence claims, we organize all study outputs into three explicit epistemic tiers and validate medium-horizon predictive accuracy via strict temporal holdout hindcasts across all {h14['n_nonmetro_counties']:,} U.S. non-metropolitan counties (5,000 posterior predictive draws per window, zero post-cutoff leakage):
+\section{{Epistemic Accuracy, Hindcast Validation, and Split-Conformal Calibration}}
+Rather than issuing uncalibrated multi-decade confidence claims, we organize all study outputs into three explicit epistemic tiers and validate medium-horizon predictive accuracy via strict temporal holdout hindcasts across all {h14['n_nonmetro_counties']:,} U.S. non-metropolitan counties (5,000 posterior predictive draws per window, zero post-cutoff leakage), paired with leakage-free split-conformal calibration using normalized nonconformity scores $s_i = |y_i - (\hat{{y}}_i - \delta_{{\mathrm{{cal}}}})| / \sigma_i$:
 \begin{{itemize}}
-  \item \textbf{{Tier 1 (Exact Mathematical \& Accounting Identities):}} IPF marginal raking ($\max L_1 = {res['ipf']['convergence']['max_l1_error']:.2e} < 10^{{-8}}$), baseline spectral radius ($\rho = {eq['spectral_radius']:.5f}$), forward-invariant stationary ceiling ($s_{{\mathrm{{eq}}}} = {eq['s_eq_numerical_t300']*100:.1f}\%$), and exact 4-channel Shapley additivity (residual $= {shap['additivity_residual']:.2e}$).
-  \item \textbf{{Tier 2 (10-to-25-Year Cohort-Momentum Projections):}} Anchored by strict out-of-sample hindcasts. On the 14-year holdout (1990--2010 $\rightarrow$ 2024), MAE $= {h14['mae_pp']:.2f}$ pp, RMSE $= {h14['rmse_pp']:.2f}$ pp, bias $= {h14['mean_bias_pp']:+.2f}$ pp, and empirical coverage is {h14['empirical_coverage_50']*100:.1f}\% / {h14['empirical_coverage_90']*100:.1f}\% / {h14['empirical_coverage_95']*100:.1f}\% at nominal 50\% / 90\% / 95\% intervals (Lewis County error $= {h14['lewis_county_21135']['error_pp']:+.2f}$ pp). On the 24-year holdout (1980--2000 $\rightarrow$ 2024), MAE $= {h24['mae_pp']:.2f}$ pp, RMSE $= {h24['rmse_pp']:.2f}$ pp, bias $= {h24['mean_bias_pp']:+.2f}$ pp, and empirical coverage is {h24['empirical_coverage_50']*100:.1f}\% / {h24['empirical_coverage_90']*100:.1f}\% / {h24['empirical_coverage_95']*100:.1f}\% (Lewis County error $= {h24['lewis_county_21135']['error_pp']:+.2f}$ pp).
+  \item \textbf{{Tier 1 (Exact Mathematical \& Accounting Identities):}} IPF marginal raking ($\max L_1 = {tex_l1} < 10^{{-8}}$), baseline spectral radius ($\rho = {eq['spectral_radius']:.5f}$), forward-invariant stationary spatial equilibrium ($s_{{\mathrm{{eq}}}} = {eq['s_eq_numerical_t300']*100:.1f}\%$), and exact 4-channel Shapley additivity (residual $= {tex_shap}$).
+  \item \textbf{{Tier 2 (10-to-25-Year Cohort-Momentum Projections \& Split-Conformal Calibration):}} Raw holdout projections exhibit a systematic upward drift bias of $+{h24['mean_bias_pp']:.2f}$ pp (24-yr) to $+{h14['mean_bias_pp']:.2f}$ pp (14-yr), pulling uncalibrated 90\% coverage down to {h24['empirical_coverage_90']*100:.1f}\% and {h14['empirical_coverage_90']*100:.1f}\%. Applying 5-fold state-stratified out-of-fold split-conformal calibration (strictly excluding Lewis County, FIPS 21135, from its own calibration fold) cuts MAE from {h14['mae_pp']:.2f} pp to \textbf{{{oof14['mae_pp']:.2f} pp}} (14-yr) and from {h24['mae_pp']:.2f} pp to \textbf{{{oof24['mae_pp']:.2f} pp}} (24-yr), restoring empirical 90\% coverage to \textbf{{{oof14['empirical_coverage_90']*100:.1f}\%}} and \textbf{{{oof24['empirical_coverage_90']*100:.1f}\%}} (cross-window temporal conformal 90\% coverage = \textbf{{{cw['empirical_coverage_90']*100:.1f}\%}}). Removing the $+1.56$ to $+1.71$ pp upward drift bias reinforces the study's central conclusion that rural college-degree attainment grows more slowly than uncalibrated sorting models project.
   \item \textbf{{Tier 3 (50-to-200-Year Conditional Dynamical Stress Tests):}} Reported strictly as Bayesian posterior predictive credible envelopes (p05--p95) and conditional non-convergence probability mass under stationary sorting dynamics, with zero frequentist confidence-level claims. Variance partitioning confirms that Layer 1 survey sampling error (ACS 5-yr 90\% MOE $\pm 1.60$ pp; IRS SOI flow CV 8.5\%) accounts for {uq['h0']['sampling_variance_share_pct']:.1f}\% of variance at $t=0$ and {uq['h10']['sampling_variance_share_pct']:.1f}\% at $t=10$, whereas Layer 2 structural and stochastic transition uncertainty dominates at $t=50$ ({uq['h50']['structural_variance_share_pct']:.1f}\%) and $t=100$ ({uq['h100']['structural_variance_share_pct']:.1f}\%).
 \end{{itemize}}
+
+\begin{{table}}[htbp]
+\centering
+\small
+\caption{{Out-of-Sample Hindcast Accuracy: Uncalibrated vs.\ Split-Conformal Calibration ($N = 1{{,}}993$ Non-Metro Counties)}}
+\begin{{tabular}}{{lcccccc}}
+\toprule
+Validation Estimator & MAE (pp) & RMSE (pp) & Bias (pp) & Cov 50\% & Cov 90\% & Cov 95\% \\
+\midrule
+14-Yr Raw (1990--2010 $\rightarrow$ 2024) & {h14['mae_pp']:.2f} & {h14['rmse_pp']:.2f} & {h14['mean_bias_pp']:+.2f} & {h14['empirical_coverage_50']*100:.1f}\% & {h14['empirical_coverage_90']*100:.1f}\% & {h14['empirical_coverage_95']*100:.1f}\% \\
+14-Yr OOF Split-Conformal (5-Fold) & {oof14['mae_pp']:.2f} & {oof14['rmse_pp']:.2f} & {oof14['mean_bias_pp']:+.2f} & {oof14['empirical_coverage_50']*100:.1f}\% & {oof14['empirical_coverage_90']*100:.1f}\% & {oof14['empirical_coverage_95']*100:.1f}\% \\
+14-Yr Cross-Window Conformal & {cw['mae_pp']:.2f} & {cw['rmse_pp']:.2f} & {cw['mean_bias_pp']:+.2f} & {cw['empirical_coverage_50']*100:.1f}\% & {cw['empirical_coverage_90']*100:.1f}\% & {cw['empirical_coverage_95']*100:.1f}\% \\
+24-Yr Raw (1980--2000 $\rightarrow$ 2024) & {h24['mae_pp']:.2f} & {h24['rmse_pp']:.2f} & {h24['mean_bias_pp']:+.2f} & {h24['empirical_coverage_50']*100:.1f}\% & {h24['empirical_coverage_90']*100:.1f}\% & {h24['empirical_coverage_95']*100:.1f}\% \\
+24-Yr OOF Split-Conformal (5-Fold) & {oof24['mae_pp']:.2f} & {oof24['rmse_pp']:.2f} & {oof24['mean_bias_pp']:+.2f} & {oof24['empirical_coverage_50']*100:.1f}\% & {oof24['empirical_coverage_90']*100:.1f}\% & {oof24['empirical_coverage_95']*100:.1f}\% \\
+\bottomrule
+\end{{tabular}}
+\end{{table}}
 
 \section{{Statutory Local Tax Limits and Single High School Viability (Cases A--F)}}
 Using FY 2026--2027 Kentucky statutory parameters (\$4,636 SEEK base; Lewis County \$7,294/pupil state SEEK [75.4\%], \$2,383/pupil local [24.6\%], \$9,677/pupil total on a 51.2\textcent{{}} real estate rate; 1,942 district students; 568 Lewis County High School [LCHS] students in grades 9--12 vs.\ a 350-student comprehensive viability floor), six explicit fiscal cases prove why incremental local tax tweaks fail:
@@ -128,15 +160,10 @@ Using FY 2026--2027 Kentucky statutory parameters (\$4,636 SEEK base; Lewis Coun
   \item \textbf{{Case F (Single High School Viability \& Applied-Skill Specialization):}} Under status quo, LCHS grades 9--12 enrollment contracts from 568 to \textbf{{{six['case_f_lchs_viability']['lchs_2074_status_quo_p50']:.0f} students}} by 2074, breaching the 350-student viability floor around \textbf{{{six['case_f_lchs_viability']['status_quo_median_breach_year']}}} ({six['case_f_lchs_viability']['status_quo_breach_prob_by_2074']*100:.1f}\% probability) as fixed per-pupil overhead surges from \${six['case_f_lchs_viability']['fixed_overhead_pp_2024']:,.0f} to \${six['case_f_lchs_viability']['fixed_overhead_pp_2074_sq']:,.0f}. Comprehensive structural reform stabilizes LCHS at \textbf{{{six['case_f_lchs_viability']['lchs_2074_reform_p50']:.0f} students}} (0.0\% breach probability).
 \end{{itemize}}
 
-\begin{{figure}}[h!]
-\centering
-\includegraphics[width=0.92\textwidth]{{../figures/fig8_local_tax_limits_and_lchs_viability.png}}
-\caption{{Six-case statutory local tax limits (Cases A--E) and Lewis County High School 350-student viability floor (Case F).}}
-\end{{figure}}
-
 \section{{Public-Policy Comparison Matrix}}
-\begin{{table}}[h!]
+\begin{{table}}[htbp]
 \centering
+\small
 \caption{{50-Year (2074) Public-Policy Lever Comparison for Lewis County, Kentucky}}
 \begin{{tabular}}{{lccccc}}
 \toprule
@@ -146,17 +173,54 @@ Policy Lever & BA+ (2074) & EYS (yrs) & SEEK Gap & Floor D & Floor A \\
 \bottomrule
 \end{{tabular}}
 \end{{table}}
+\clearpage
 
-\begin{{figure}}[h!]
+\begin{{figure}}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{{../figures/fig1_spatial_equilibrium_trajectories.png}}
 \caption{{25,000-draw Bayesian Monte Carlo credible envelopes against Comparative Spatial Benchmarks A--D.}}
 \end{{figure}}
 
-\begin{{figure}}[h!]
+\begin{{figure}}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{{../figures/fig2_seek_fiscal_doom_loop.png}}
+\caption{{Kentucky SEEK school-finance erosion and House Bill 44 recall feedback.}}
+\end{{figure}}
+
+\begin{{figure}}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{{../figures/fig3_aa_highway_commuting_shed.png}}
+\caption{{AA Highway spatial gravity barrier and Cincinnati commuting-shed wavefront propagation.}}
+\end{{figure}}
+
+\begin{{figure}}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{{../figures/fig4_shapley_and_optimal_control.png}}
+\caption{{Exact 4-channel Shapley decomposition and constrained optimal-control BA+ inflow impulse.}}
+\end{{figure}}
+
+\begin{{figure}}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{{../figures/fig5_historical_3143_county_audit.png}}
+\caption{{54-year U.S. county educational convergence audit (1970--2024, $N = 3{{,}}143$ counties).}}
+\end{{figure}}
+
+\begin{{figure}}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{{../figures/fig6_policy_comparison_matrix.png}}
+\caption{{Structured public-policy lever comparison matrix for Lewis County, Kentucky (2074 horizon).}}
+\end{{figure}}
+
+\begin{{figure}}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{{../figures/fig7_historical_hindcast_calibration.png}}
-\caption{{Out-of-sample historical hindcast accuracy and empirical credible-interval coverage calibration across U.S. non-metropolitan counties.}}
+\caption{{Out-of-sample historical hindcast accuracy and split-conformal coverage calibration across U.S. non-metropolitan counties.}}
+\end{{figure}}
+
+\begin{{figure}}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{{../figures/fig8_local_tax_limits_and_lchs_viability.png}}
+\caption{{Six-case statutory local tax limits (Cases A--E) and Lewis County High School 350-student viability floor (Case F).}}
 \end{{figure}}
 
 \end{{document}}
@@ -180,6 +244,9 @@ def write_policy_brief(cfg: dict, res: dict) -> Path:
     uq = imp["uncertainty_decomposition"]["horizons"]
     h14 = res["hind"]["windows"]["window_1990_2010_to_2024"]
     h24 = res["hind"]["windows"]["window_1980_2000_to_2024"]
+    oof14 = h14["split_conformal_oof"]
+    oof24 = h24["split_conformal_oof"]
+    cw = res["hind"]["cross_window_temporal_conformal"]
     six = res["six"]
 
     md_rows = []
@@ -212,7 +279,7 @@ All findings are organized into three explicit epistemic tiers rather than uncal
 | Epistemic Tier | Scope & Horizon | Empirical Verification / Uncertainty Layer |
 |---|---|---|
 | **Tier 1: Exact Mathematical & Accounting Identities** | Base-year raking & operator structure | IPF $\\max L_1 = {res['ipf']['convergence']['max_l1_error']:.2e}$; baseline $\\rho = {eq['spectral_radius']:.5f}$; stationary ceiling $s_{{\\text{{eq}}}} = {eq['s_eq_numerical_t300']*100:.1f}\\%$; Shapley residual $= {shap['additivity_residual']:.2e}$. |
-| **Tier 2: Cohort-Momentum Projections** | 10–25 years (strict out-of-sample hindcast across $N={h14['n_nonmetro_counties']:,}$ non-metro counties) | 14-yr holdout (1990–2010 $\\rightarrow$ 2024): MAE = **{h14['mae_pp']:.2f} pp**, RMSE = **{h14['rmse_pp']:.2f} pp**, empirical 50/90/95% coverage = **{h14['empirical_coverage_50']*100:.1f}% / {h14['empirical_coverage_90']*100:.1f}% / {h14['empirical_coverage_95']*100:.1f}%** (Lewis error `{h14['lewis_county_21135']['error_pp']:+.2f} pp`). 24-yr holdout (1980–2000 $\\rightarrow$ 2024): MAE = **{h24['mae_pp']:.2f} pp**, RMSE = **{h24['rmse_pp']:.2f} pp**, empirical coverage = **{h24['empirical_coverage_50']*100:.1f}% / {h24['empirical_coverage_90']*100:.1f}% / {h24['empirical_coverage_95']*100:.1f}%** (Lewis error `{h24['lewis_county_21135']['error_pp']:+.2f} pp`). |
+| **Tier 2: Cohort-Momentum Projections & Split-Conformal Calibration** | 10–25 years (strict out-of-sample hindcast across $N={h14['n_nonmetro_counties']:,}$ non-metro counties) | **Raw 14-yr (1990–2010 $\\rightarrow$ 2024):** MAE = {h14['mae_pp']:.2f} pp, bias = `{h14['mean_bias_pp']:+.2f} pp`, Cov90 = {h14['empirical_coverage_90']*100:.1f}%. **OOF Split-Conformal 14-yr:** MAE = **{oof14['mae_pp']:.2f} pp**, Cov50/90/95 = **{oof14['empirical_coverage_50']*100:.1f}% / {oof14['empirical_coverage_90']*100:.1f}% / {oof14['empirical_coverage_95']*100:.1f}%** (Cross-Window Cov90 = **{cw['empirical_coverage_90']*100:.1f}%**; Lewis 90% PI `[{oof14['lewis_county_21135']['pi_90'][0]*100:.1f}%, {oof14['lewis_county_21135']['pi_90'][1]*100:.1f}%]`). **OOF Split-Conformal 24-yr:** MAE = **{oof24['mae_pp']:.2f} pp** (vs. raw {h24['mae_pp']:.2f} pp), Cov90 = **{oof24['empirical_coverage_90']*100:.1f}%**. Removing the +1.56 to +1.71 pp upward drift reinforces that rural college-degree attainment grows more slowly than uncalibrated sorting models project. |
 | **Tier 3: Conditional Dynamical Stress Tests** | 50–200 years (distance from urban parity under stationary sorting) | Reported strictly as Bayesian posterior predictive credible envelopes (p05–p95) and conditional non-convergence probability mass—never frequentist confidence levels. Layer 1 survey sampling error (ACS 90% MOE $\\pm 1.60$ pp; IRS CV 8.5%) represents {uq['h0']['sampling_variance_share_pct']:.1f}% of variance at $t=0$ and {uq['h10']['sampling_variance_share_pct']:.1f}% at $t=10$, while Layer 2 structural transition uncertainty dominates at $t=50$ ({uq['h50']['structural_variance_share_pct']:.1f}%) and $t=100$ ({uq['h100']['structural_variance_share_pct']:.1f}%). |
 
 ## Statutory Local Tax Limits & Single High School Viability (Cases A–F)
@@ -265,6 +332,9 @@ def build_pdf_reportlab(cfg: dict, res: dict, pdf_path: Path) -> Path:
     uq = imp["uncertainty_decomposition"]["horizons"]
     h14 = res["hind"]["windows"]["window_1990_2010_to_2024"]
     h24 = res["hind"]["windows"]["window_1980_2000_to_2024"]
+    oof14 = h14["split_conformal_oof"]
+    oof24 = h24["split_conformal_oof"]
+    cw = res["hind"]["cross_window_temporal_conformal"]
     six = res["six"]
 
     story = [
@@ -454,12 +524,18 @@ def build_all_manuscript_artifacts() -> dict[str, Path]:
     pdf_path = PAPER_DIR / "manuscript.pdf"
 
     tectonic = shutil.which("tectonic")
+    if not tectonic:
+        import os
+        local_tec = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "tectonic" / "tectonic.exe"
+        if local_tec.exists():
+            tectonic = str(local_tec)
+
     if tectonic:
         try:
-            subprocess.run([tectonic, str(tex_path), "--outdir", str(PAPER_DIR)], check=True, capture_output=True)
-            logger.info("Compiled PDF via Tectonic -> %s", pdf_path)
-        except Exception as exc:
-            logger.warning("Tectonic failed (%s); falling back to ReportLab PDF.", exc)
+            proc = subprocess.run([tectonic, str(tex_path), "--outdir", str(PAPER_DIR)], check=True, capture_output=True, text=True)
+            logger.info("Compiled publication LaTeX PDF via Tectonic (%s) -> %s", tectonic, pdf_path)
+        except subprocess.CalledProcessError as exc:
+            logger.warning("Tectonic failed (%s); falling back to ReportLab PDF.", exc.stderr[:300])
             build_pdf_reportlab(cfg, res, pdf_path)
     else:
         build_pdf_reportlab(cfg, res, pdf_path)

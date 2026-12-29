@@ -1,5 +1,5 @@
 {
-  "methodology": "Strict temporal holdout validation across all U.S. non-metropolitan counties (zero post-cutoff leakage)",
+  "methodology": "Strict temporal holdout validation across all 1,993 U.S. non-metropolitan counties with leakage-free split-conformal calibration",
   "n_nonmetro_counties": 1993,
   "n_posterior_draws_per_window": 1000,
   "windows": {
@@ -17,6 +17,9 @@
       "empirical_coverage_50": 0.3527,
       "empirical_coverage_90": 0.7988,
       "empirical_coverage_95": 0.8816,
+      "mean_width_50_pp": 2.701,
+      "mean_width_90_pp": 6.563,
+      "mean_width_95_pp": 7.807,
       "calibrated_beta": [
         0.001027,
         0.011367,
@@ -35,6 +38,46 @@
         "in_50_pi": true,
         "in_90_pi": true,
         "in_95_pi": true
+      },
+      "split_conformal_oof": {
+        "n_folds": 5,
+        "lewis_fold": 4,
+        "lewis_excluded_from_cal_fold": true,
+        "mean_delta_cal_pp": 1.552,
+        "conformal_quantiles": {
+          "q50": 0.6431,
+          "q90": 1.607,
+          "q95": 1.9259
+        },
+        "mae_pp": 1.557,
+        "rmse_pp": 1.957,
+        "mean_bias_pp": -0.0,
+        "empirical_coverage_50": 0.4992,
+        "empirical_coverage_90": 0.9017,
+        "empirical_coverage_95": 0.9513,
+        "mean_width_50_pp": 2.575,
+        "mean_width_90_pp": 6.433,
+        "mean_width_95_pp": 7.709,
+        "lewis_county_21135": {
+          "ba_obs_2024": 0.153,
+          "ba_pred_conformal_p50": 0.14195,
+          "pi_50": [
+            0.12875,
+            0.15516
+          ],
+          "pi_90": [
+            0.10866,
+            0.17524
+          ],
+          "pi_95": [
+            0.10189,
+            0.18202
+          ],
+          "error_pp": -1.105,
+          "in_50_pi": true,
+          "in_90_pi": true,
+          "in_95_pi": true
+        }
       }
     },
     "window_1990_2010_to_2024": {
@@ -51,6 +94,9 @@
       "empirical_coverage_50": 0.2348,
       "empirical_coverage_90": 0.6478,
       "empirical_coverage_95": 0.7742,
+      "mean_width_50_pp": 1.856,
+      "mean_width_90_pp": 4.511,
+      "mean_width_95_pp": 5.368,
       "calibrated_beta": [
         0.000144,
         0.016088,
@@ -69,7 +115,83 @@
         "in_50_pi": true,
         "in_90_pi": true,
         "in_95_pi": true
+      },
+      "split_conformal_oof": {
+        "n_folds": 5,
+        "lewis_fold": 0,
+        "lewis_excluded_from_cal_fold": true,
+        "mean_delta_cal_pp": 1.711,
+        "conformal_quantiles": {
+          "q50": 0.6193,
+          "q90": 1.5104,
+          "q95": 1.8557
+        },
+        "mae_pp": 1.023,
+        "rmse_pp": 1.287,
+        "mean_bias_pp": -0.0,
+        "empirical_coverage_50": 0.5008,
+        "empirical_coverage_90": 0.8986,
+        "empirical_coverage_95": 0.9503,
+        "mean_width_50_pp": 1.704,
+        "mean_width_90_pp": 4.154,
+        "mean_width_95_pp": 5.105,
+        "lewis_county_21135": {
+          "ba_obs_2024": 0.153,
+          "ba_pred_conformal_p50": 0.13636,
+          "pi_50": [
+            0.12782,
+            0.14491
+          ],
+          "pi_90": [
+            0.11577,
+            0.15696
+          ],
+          "pi_95": [
+            0.11058,
+            0.16215
+          ],
+          "error_pp": -1.664,
+          "in_50_pi": false,
+          "in_90_pi": true,
+          "in_95_pi": true
+        }
       }
+    }
+  },
+  "cross_window_temporal_conformal": {
+    "calibration_window": "1980_2000_to_2024",
+    "target_validation_window": "1990_2010_to_2024",
+    "horizon_se_scale_sqrt_14_24": 0.7638,
+    "delta_cal_24yr_pp": 1.552,
+    "delta_applied_14yr_pp": 0.905,
+    "conformal_quantiles": {
+      "q50": 0.6411,
+      "q90": 1.6059,
+      "q95": 1.929
+    },
+    "mae_pp": 1.229,
+    "rmse_pp": 1.518,
+    "mean_bias_pp": 0.806,
+    "empirical_coverage_50": 0.4656,
+    "empirical_coverage_90": 0.8961,
+    "empirical_coverage_95": 0.9563,
+    "mean_width_50_pp": 1.96,
+    "mean_width_90_pp": 4.909,
+    "mean_width_95_pp": 5.897,
+    "lewis_county_21135": {
+      "ba_obs_2024": 0.153,
+      "ba_pred_cw_p50": 0.14446,
+      "pi_90": [
+        0.11899,
+        0.16992
+      ],
+      "pi_95": [
+        0.11387,
+        0.17504
+      ],
+      "error_pp": -0.854,
+      "in_90_pi": true,
+      "in_95_pi": true
     }
   }
 }
